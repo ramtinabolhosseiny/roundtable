@@ -1889,7 +1889,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       testKeys: 'Test keys', testBtnTesting: 'Testing…',
       you: 'You', displayName: 'Display name', displayNameHelp: 'This is what Perplexity and Gemini call you in the chat.',
       profilePicture: 'Profile picture', uploadPicture: 'Upload picture', removePicture: 'Remove', profilePictureHelp: 'Your picture shows beside your messages instead of your initial. It stays in this browser only — it is not uploaded to any server.',
-      attachFiles: 'Attach files', attachTooBig: 'That file is over 2 MB — pick a smaller file.', attachLimit: 'At most 5 files per message.',
+      attachFiles: 'Attach files', attachTooBig: 'That file is over 5 MB — pick a smaller file.', attachLimit: 'At most 5 files per message.',
       directorBubble: 'Director bubble colour', directorBubbleHelp: 'Your messages sit on the right in this colour, so they stand out from Perplexity and Gemini on the left. Tap a colour, or the rainbow circle for your own.',
       geminiSeat: 'Gemini seat',
       serverKeyNoteGem: 'Gemini’s key is managed on the server — it is never typed in here and never sent to your browser.',
@@ -2035,7 +2035,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       testKeys: 'آزمایش کلیدها', testBtnTesting: 'در حال آزمایش…',
       you: 'شما', displayName: 'نام نمایشی', displayNameHelp: 'پرپلکسیتی و جمینی در گفت‌وگو شما را با این نام صدا می‌کنند.',
       profilePicture: 'عکس پروفایل', uploadPicture: 'آپلود عکس', removePicture: 'حذف', profilePictureHelp: 'عکس شما به‌جای حرف اول نامتان کنار پیام‌هایتان نشان داده می‌شود. فقط در همین مرورگر می‌ماند — به هیچ سروری فرستاده نمی‌شود.',
-      attachFiles: 'پیوست فایل', attachTooBig: 'این فایل بیش از ۲ مگابایت است — فایل کوچک‌تری انتخاب کنید.', attachLimit: 'حداکثر ۵ فایل در هر پیام.',
+      attachFiles: 'پیوست فایل', attachTooBig: 'این فایل بیش از ۵ مگابایت است — فایل کوچک‌تری انتخاب کنید.', attachLimit: 'حداکثر ۵ فایل در هر پیام.',
       directorBubble: 'رنگ حباب پیام مدیر', directorBubbleHelp: 'پیام‌های شما سمت راست با این رنگ نشان داده می‌شوند تا از پیام‌های پرپلکسیتی و جمینی که سمت چپ هستند جدا باشند. روی یک رنگ بزنید، یا روی دایره رنگین‌کمانی برای رنگ دلخواه خودتان.',
       geminiSeat: 'صندلی جمینی',
       serverKeyNoteGem: 'کلید جمینی روی سرور مدیریت می‌شود — اینجا تایپ نمی‌شود و هرگز به مرورگر شما فرستاده نمی‌شود.',
@@ -2181,7 +2181,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       testKeys: 'Tester les clés', testBtnTesting: 'Test en cours…',
       you: 'Vous', displayName: 'Nom affiché', displayNameHelp: 'C’est ainsi que Perplexity et Gemini vous appellent dans la discussion.',
       profilePicture: 'Photo de profil', uploadPicture: 'Importer une photo', removePicture: 'Retirer', profilePictureHelp: 'Votre photo s’affiche à côté de vos messages au lieu de votre initiale. Elle reste dans ce navigateur uniquement — elle n’est envoyée à aucun serveur.',
-      attachFiles: 'Joindre des fichiers', attachTooBig: 'Ce fichier dépasse 2 Mo — choisissez un fichier plus petit.', attachLimit: '5 fichiers maximum par message.',
+      attachFiles: 'Joindre des fichiers', attachTooBig: 'Ce fichier dépasse 5 Mo — choisissez un fichier plus petit.', attachLimit: '5 fichiers maximum par message.',
       directorBubble: 'Couleur de la bulle du Directeur', directorBubbleHelp: 'Vos messages s’affichent à droite dans cette couleur, pour se distinguer de Perplexity et Gemini à gauche. Touchez une couleur, ou le cercle arc-en-ciel pour la vôtre.',
       geminiSeat: 'Siège Gemini',
       serverKeyNoteGem: 'La clé Gemini est gérée sur le serveur — elle n’est jamais tapée ici et n’est jamais envoyée à votre navigateur.',
@@ -2931,16 +2931,76 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       r.readAsDataURL(file);
     });
   }
+  /* Big photos are shrunk to 1600px on the long side before sending,
+     so they stay fast and under the size limits. */
+  function shrinkImageDataUrl(dataUrl, type) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        if (img.width <= max && img.height <= max) { resolve(dataUrl); return; }
+        const scale = Math.min(max / img.width, max / img.height);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
   async function addAttachments(files) {
     for (const file of Array.from(files || [])) {
       if (pendingAttachments.length >= 5) { toast(t('attachLimit')); break; }
-      if (file.size > 2 * 1024 * 1024) { toast(t('attachTooBig')); continue; }
+      if (file.size > 5 * 1024 * 1024) { toast(t('attachTooBig')); continue; }
       try {
-        const dataUrl = await readFileAsDataUrl(file);
-        pendingAttachments.push({ name: file.name, type: file.type || '', size: file.size, dataUrl });
+        let dataUrl = await readFileAsDataUrl(file);
+        let type = file.type || '';
+        if (type.startsWith('image/')) {
+          dataUrl = await shrinkImageDataUrl(dataUrl, type);
+          type = 'image/jpeg';
+        }
+        pendingAttachments.push({ name: file.name, type, size: file.size, dataUrl });
       } catch (e) { toast(t('attachTooBig')); }
     }
     renderAttachPreview();
+  }
+  /* Decode an attached text file from its data URL so the AIs can
+     read its contents. Returns '' for non-text files. */
+  function attachmentText(a) {
+    if (!a.dataUrl || !a.type.startsWith('text/') && !/\.(txt|md|csv|json|log)$/i.test(a.name || '')) return '';
+    try {
+      const b64 = a.dataUrl.split(',')[1] || '';
+      return decodeURIComponent(escape(atob(b64))).slice(0, 8000);
+    } catch (e) { return ''; }
+  }
+  /* Parts for Gemini: text, plus images/PDFs as real file data it can
+     look at, plus text-file contents inline. */
+  function geminiPartsFor(m) {
+    const parts = [{ text: m.seat === 'gemini' ? m.text : `${m.name}: ${m.text}` }];
+    for (const a of (m.attachments || [])) {
+      if (!a.dataUrl) continue;
+      if (a.type.startsWith('image/') || a.type === 'application/pdf') {
+        const b64 = a.dataUrl.split(',')[1] || '';
+        if (b64) parts.push({ inlineData: { mimeType: a.type, data: b64 } });
+      } else {
+        const txt = attachmentText(a);
+        if (txt) parts.push({ text: `[File ${a.name}:]\n${txt}` });
+      }
+    }
+    return parts;
+  }
+  /* Text for Groq/Perplexity (text-only seat): text files inline,
+     images/PDFs noted by name only. */
+  function groqTextFor(m) {
+    let out = m.text;
+    for (const a of (m.attachments || [])) {
+      const txt = attachmentText(a);
+      if (txt) out += `\n\n[File ${a.name}:]\n${txt}`;
+      else if (a.type.startsWith('image/') || a.type === 'application/pdf') out += `\n\n[Attached ${a.type.startsWith('image/') ? 'image' : 'PDF'}: ${a.name} — I cannot view this file, only its name was shared.]`;
+    }
+    return out;
   }
 
   /* ---------------- profile picture ---------------- */
@@ -3906,10 +3966,10 @@ ${langRule}`;
     const contents = [];
     for (const m of transcriptFor()) {
       const role = m.seat === 'gemini' ? 'model' : 'user';
-      const text = m.seat === 'gemini' ? m.text : `${m.name}: ${m.text}`;
+      const parts = geminiPartsFor(m);
       const last = contents[contents.length - 1];
-      if (last && last.role === role) last.parts.push({ text });
-      else contents.push({ role, parts: [{ text }] });
+      if (last && last.role === role) last.parts.push(...parts);
+      else contents.push({ role, parts });
     }
     const body = {
       contents,
@@ -3942,7 +4002,7 @@ ${langRule}`;
         if (last.role === 'assistant') last.content += '\n' + m.text;
         else chat.push({ role: 'assistant', content: m.text });
       } else {
-        chat.push({ role: 'user', content: `${m.name}: ${m.text}` });
+        chat.push({ role: 'user', content: `${m.name}: ${groqTextFor(m)}` });
       }
     }
     const body = { model, messages: chat, stream: true, temperature: 0.8, max_tokens: 800, top_p: 0.95 };
@@ -4284,10 +4344,11 @@ ${langRule}`;
     const attachments = pendingAttachments.slice();
     pendingAttachments = [];
     renderAttachPreview();
-    // The AIs get the file names so they know something was attached;
-    // they cannot open or read the file contents themselves.
+    // The AIs get the file names; the actual file contents are added
+    // when the request is built (Gemini gets images/PDFs as file data,
+    // both AIs get text-file contents inline).
     const aiText = attachments.length
-      ? (text ? text + '\n' : '') + '[Attached files: ' + attachments.map((a) => a.name).join(', ') + ' — I cannot open these files, only their names are shared.]'
+      ? (text ? text + '\n' : '') + '[Attached files: ' + attachments.map((a) => a.name).join(', ') + ']'
       : text;
     pushMessage({ seat: 'user', name: settings.userName, text, attachments, mode, aiText });
 
@@ -4775,7 +4836,8 @@ ${langRule}`;
     // keep user-name changes live in seat chips
     $('#setUserName').addEventListener('input', (e) => { settings.userName = e.target.value; renderProfilePicPreview(); });
 
-    // Attach files from the composer (paperclip button)
+    // Attach files from the composer: paperclip button, paste, or
+    // drag-and-drop onto the composer.
     const fileInput = document.getElementById('fileInput');
     const btnAttach = document.getElementById('btnAttach');
     if (btnAttach && fileInput) {
@@ -4783,6 +4845,21 @@ ${langRule}`;
       fileInput.addEventListener('change', async () => {
         await addAttachments(fileInput.files);
         fileInput.value = '';
+      });
+    }
+    if (els.input) {
+      els.input.addEventListener('paste', async (e) => {
+        const files = Array.from(e.clipboardData ? e.clipboardData.files : []);
+        if (files.length) { e.preventDefault(); await addAttachments(files); }
+      });
+    }
+    const composerEl = document.getElementById('composer');
+    if (composerEl) {
+      composerEl.addEventListener('dragover', (e) => { e.preventDefault(); });
+      composerEl.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        const files = Array.from(e.dataTransfer ? e.dataTransfer.files : []);
+        if (files.length) await addAttachments(files);
       });
     }
 

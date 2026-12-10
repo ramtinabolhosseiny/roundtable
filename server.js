@@ -40,9 +40,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// The AI calls can carry a full chat transcript, so allow a generous
-// but bounded JSON body. Anything bigger is rejected by Express.
-app.use(express.json({ limit: '1mb' }));
+// The AI calls can carry a full chat transcript, and Gemini calls can
+// carry attached images/PDFs as base64 data, so allow a generous but
+// bounded JSON body. Anything bigger is rejected by Express.
+app.use(express.json({ limit: '10mb' }));
 
 /* ------------------------------------------------------------------ */
 /* Basic abuse protection: a public site with no login can otherwise  */
