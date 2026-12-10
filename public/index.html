@@ -651,7 +651,26 @@ a, button, input, textarea, select {
   padding: var(--space-3) var(--space-4);
   overflow-wrap: anywhere;
 }
-.msg-user .bubble { background: var(--surface-2); }
+/* Message sides: Perplexity and Gemini always sit on the left
+   (avatar first, bubble after), the Director always on the right
+   (bubble first, avatar last), in every mode and language. */
+.msg-perplexity, .msg-gemini { flex-direction: row; }
+.msg-user { flex-direction: row-reverse; }
+.msg-user .msg-meta { justify-content: flex-end; }
+.msg-user .bubble {
+  background: var(--director-bubble, #f5c542);
+  color: var(--director-bubble-text, #1c1913);
+  border-color: transparent;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-sm);
+}
+.msg-user .bubble a { color: inherit; }
+
+/* Director bubble colour picker (Settings → You) */
+.color-swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.color-swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; padding: 0; flex-shrink: 0; }
+.color-swatch.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.color-custom { width: 36px; height: 36px; border-radius: 50%; border: 2px dashed var(--border-strong); padding: 0; background: none; cursor: pointer; overflow: hidden; }
 .msg-error .bubble { border-color: var(--error); background: var(--error-tint); }
 .msg-error .msg-name { color: var(--error); }
 
@@ -1544,6 +1563,19 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             <label for="setUserName" data-i18n="displayName">Display name</label>
             <input type="text" id="setUserName" data-testid="input-username" autocomplete="nickname" placeholder="Director" />
           </div>
+          <div class="field">
+            <label data-i18n="directorBubble">Director bubble colour</label>
+            <div class="color-swatches" id="directorBubbleSwatches" role="group" aria-label="Director bubble colour">
+              <button type="button" class="color-swatch" data-color="#f5c542" style="background:#f5c542" aria-label="Amber"></button>
+              <button type="button" class="color-swatch" data-color="#7fe3d0" style="background:#7fe3d0" aria-label="Teal"></button>
+              <button type="button" class="color-swatch" data-color="#a5d8ff" style="background:#a5d8ff" aria-label="Sky blue"></button>
+              <button type="button" class="color-swatch" data-color="#b7e4a8" style="background:#b7e4a8" aria-label="Green"></button>
+              <button type="button" class="color-swatch" data-color="#f5b8c4" style="background:#f5b8c4" aria-label="Rose"></button>
+              <button type="button" class="color-swatch" data-color="#d3b8f5" style="background:#d3b8f5" aria-label="Lilac"></button>
+              <input type="color" id="setDirectorBubbleColor" class="color-custom" data-testid="input-director-bubble-color" value="#f5c542" aria-label="Custom colour" />
+            </div>
+            <p class="field-help" data-i18n="directorBubbleHelp">Your messages sit on the right in this colour, so they stand out from Perplexity and Gemini on the left. Tap a colour, or the rainbow circle for your own.</p>
+          </div>
         </section>
         </div>
 
@@ -1728,6 +1760,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     pplxVoice: '',
     gemVoice: '',
     theme: null,
+    directorBubbleColor: '#f5c542', // Director (user) bubble colour, picked in Settings → You
     language: 'en', // 'en' | 'fa' | 'fr' — UI language + the language the AIs answer in
     mode: 'roundtable', // 'roundtable' | 'guide' | 'sources' — each mode has its own separate chat
     guideAi: 'gemini',
@@ -1819,6 +1852,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       doneBtn: 'Done', savedAuto: 'Changes save automatically in this browser.',
       testKeys: 'Test keys', testBtnTesting: 'Testing…',
       you: 'You', displayName: 'Display name',
+      directorBubble: 'Director bubble colour', directorBubbleHelp: 'Your messages sit on the right in this colour, so they stand out from Perplexity and Gemini on the left. Tap a colour, or the rainbow circle for your own.',
       geminiSeat: 'Gemini seat',
       serverKeyNoteGem: 'Gemini’s key is managed on the server — it is never typed in here and never sent to your browser.',
       model: 'Model',
@@ -1962,6 +1996,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       doneBtn: 'تمام', savedAuto: 'تغییرات به‌طور خودکار در این مرورگر ذخیره می‌شوند.',
       testKeys: 'آزمایش کلیدها', testBtnTesting: 'در حال آزمایش…',
       you: 'شما', displayName: 'نام نمایشی',
+      directorBubble: 'رنگ حباب پیام مدیر', directorBubbleHelp: 'پیام‌های شما سمت راست با این رنگ نشان داده می‌شوند تا از پیام‌های پرپلکسیتی و جمینی که سمت چپ هستند جدا باشند. روی یک رنگ بزنید، یا روی دایره رنگین‌کمانی برای رنگ دلخواه خودتان.',
       geminiSeat: 'صندلی جمینی',
       serverKeyNoteGem: 'کلید جمینی روی سرور مدیریت می‌شود — اینجا تایپ نمی‌شود و هرگز به مرورگر شما فرستاده نمی‌شود.',
       model: 'مدل',
@@ -2105,6 +2140,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       doneBtn: 'Terminé', savedAuto: 'Les modifications s’enregistrent automatiquement dans ce navigateur.',
       testKeys: 'Tester les clés', testBtnTesting: 'Test en cours…',
       you: 'Vous', displayName: 'Nom affiché',
+      directorBubble: 'Couleur de la bulle du Directeur', directorBubbleHelp: 'Vos messages s’affichent à droite dans cette couleur, pour se distinguer de Perplexity et Gemini à gauche. Touchez une couleur, ou le cercle arc-en-ciel pour la vôtre.',
       geminiSeat: 'Siège Gemini',
       serverKeyNoteGem: 'La clé Gemini est gérée sur le serveur — elle n’est jamais tapée ici et n’est jamais envoyée à votre navigateur.',
       model: 'Modèle',
@@ -4294,8 +4330,28 @@ ${langRule}`;
     });
   }
 
+  /* Director bubble colour: apply the chosen colour as a CSS
+     variable, with dark or white text picked from its brightness
+     so it stays readable in light and dark mode. */
+  function applyDirectorBubbleColor() {
+    const hex = (settings.directorBubbleColor || '#f5c542').trim();
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+    const root = document.documentElement;
+    if (!m) { root.style.setProperty('--director-bubble', '#f5c542'); root.style.setProperty('--director-bubble-text', '#1c1913'); return; }
+    const r = parseInt(m[1].slice(0, 2), 16), g = parseInt(m[1].slice(2, 4), 16), b = parseInt(m[1].slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    root.style.setProperty('--director-bubble', '#' + m[1].toLowerCase());
+    root.style.setProperty('--director-bubble-text', lum > 0.45 ? '#1c1913' : '#ffffff');
+    const picker = $('#setDirectorBubbleColor');
+    if (picker) picker.value = '#' + m[1].toLowerCase();
+    document.querySelectorAll('#directorBubbleSwatches .color-swatch').forEach((s) => {
+      s.classList.toggle('active', s.dataset.color.toLowerCase() === ('#' + m[1].toLowerCase()));
+    });
+  }
+
   function loadSettingsIntoDom() {
     $('#setUserName').value = settings.userName;
+    applyDirectorBubbleColor();
     $('#setGeminiModel').value = settings.geminiModel;
     $('#setGeminiModelCustom').value = settings.geminiModelCustom;
     $('#setGroqModel').value = settings.groqModel;
@@ -4600,6 +4656,24 @@ ${langRule}`;
 
     // keep user-name changes live in seat chips
     $('#setUserName').addEventListener('input', (e) => { settings.userName = e.target.value; });
+
+    // Director bubble colour: swatches + custom colour picker
+    document.querySelectorAll('#directorBubbleSwatches .color-swatch').forEach((s) => {
+      s.addEventListener('click', () => {
+        settings.directorBubbleColor = s.dataset.color;
+        applyDirectorBubbleColor();
+        settingsChanged();
+      });
+    });
+    const bubblePicker = $('#setDirectorBubbleColor');
+    if (bubblePicker) {
+      bubblePicker.addEventListener('input', (e) => {
+        settings.directorBubbleColor = e.target.value;
+        applyDirectorBubbleColor();
+        persistSettings();
+      });
+      bubblePicker.addEventListener('change', () => settingsChanged());
+    }
 
     // voice
     els.btnMic.addEventListener('click', startListening);
