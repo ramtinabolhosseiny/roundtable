@@ -666,6 +666,23 @@ a, button, input, textarea, select {
 }
 .msg-user .bubble a { color: inherit; }
 
+/* File attachments + profile picture */
+.attach-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.attach-preview:empty { display: none; }
+.attach-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--surface-offset); font-size: var(--text-xs); font-weight: 600; }
+.attach-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-chip button { border: none; background: none; font-size: 14px; line-height: 1; cursor: pointer; color: var(--text-muted); padding: 0 2px; }
+.attachments { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.attachments:empty { display: none; }
+.attachment-img { max-width: 240px; max-height: 180px; border-radius: var(--radius-md); display: block; }
+.attachment-file { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--surface-offset); font-size: var(--text-sm); font-weight: 600; text-decoration: none; color: inherit; max-width: 100%; }
+.attachment-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-pic-row { display: flex; align-items: center; gap: 12px; }
+.profile-pic-preview { width: 56px; height: 56px; border-radius: 50%; background: var(--director-tint); color: var(--director); border: 1px solid var(--director-bright); display: grid; place-items: center; font-size: 20px; font-weight: 700; overflow: hidden; flex-shrink: 0; }
+.profile-pic-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.msg-user .avatar.avatar-img { width: 36px; height: 36px; border-radius: 50%; padding: 0; overflow: hidden; }
+.msg-user .avatar.avatar-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
 /* Director bubble colour picker (Settings → You) */
 .color-swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .color-swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border-strong); cursor: pointer; padding: 0; flex-shrink: 0; }
@@ -1406,8 +1423,13 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <span id="composerHintText" style="font-size:var(--text-xs); color:var(--text-muted); font-weight:600"></span>
           <span class="crosstalk-note" id="composerHintRight"></span>
         </div>
+        <div class="attach-preview" id="attachPreview"></div>
         <div class="input-row">
           <label class="sr-only" for="input">Message the room</label>
+          <input type="file" id="fileInput" hidden multiple />
+          <button class="btn btn-icon btn-ghost" id="btnAttach" data-testid="button-attach" type="button" aria-label="Attach files" title="Attach files">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
           <textarea id="input" data-testid="input-message" rows="1" placeholder="Message the room &mdash; @mention to pick who replies" enterkeyhint="send"></textarea>
           <button class="btn btn-icon btn-ghost btn-mic" id="btnMic" data-testid="button-mic" aria-label="Speak to the room" aria-pressed="false" title="Speak to the room">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -1562,6 +1584,19 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <div class="field">
             <label for="setUserName" data-i18n="displayName">Display name</label>
             <input type="text" id="setUserName" data-testid="input-username" autocomplete="nickname" placeholder="Director" />
+            <p class="field-help" data-i18n="displayNameHelp">This is what Perplexity and Gemini call you in the chat.</p>
+          </div>
+          <div class="field">
+            <label data-i18n="profilePicture">Profile picture</label>
+            <div class="profile-pic-row">
+              <div class="profile-pic-preview" id="profilePicPreview" aria-hidden="true">D</div>
+              <div>
+                <input type="file" id="setProfilePicInput" accept="image/*" hidden />
+                <button class="btn btn-ghost" id="btnUploadProfilePic" type="button" data-i18n="uploadPicture">Upload picture</button>
+                <button class="btn btn-ghost" id="btnRemoveProfilePic" type="button" data-i18n="removePicture">Remove</button>
+              </div>
+            </div>
+            <p class="field-help" data-i18n="profilePictureHelp">Your picture shows beside your messages instead of your initial. It stays in this browser only — it is not uploaded to any server.</p>
           </div>
           <div class="field">
             <label data-i18n="directorBubble">Director bubble colour</label>
@@ -1760,6 +1795,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     pplxVoice: '',
     gemVoice: '',
     theme: null,
+    profilePicture: '', // Director profile picture, data URL stored in this browser only
     directorBubbleColor: '#f5c542', // Director (user) bubble colour, picked in Settings → You
     language: 'en', // 'en' | 'fa' | 'fr' — UI language + the language the AIs answer in
     mode: 'roundtable', // 'roundtable' | 'guide' | 'sources' — each mode has its own separate chat
@@ -1851,7 +1887,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       advanced: 'Advanced — model & persona', keyAdded: '✓ Connected', keyMissing: 'Not set up on server',
       doneBtn: 'Done', savedAuto: 'Changes save automatically in this browser.',
       testKeys: 'Test keys', testBtnTesting: 'Testing…',
-      you: 'You', displayName: 'Display name',
+      you: 'You', displayName: 'Display name', displayNameHelp: 'This is what Perplexity and Gemini call you in the chat.',
+      profilePicture: 'Profile picture', uploadPicture: 'Upload picture', removePicture: 'Remove', profilePictureHelp: 'Your picture shows beside your messages instead of your initial. It stays in this browser only — it is not uploaded to any server.',
+      attachFiles: 'Attach files', attachTooBig: 'That file is over 2 MB — pick a smaller file.', attachLimit: 'At most 5 files per message.',
       directorBubble: 'Director bubble colour', directorBubbleHelp: 'Your messages sit on the right in this colour, so they stand out from Perplexity and Gemini on the left. Tap a colour, or the rainbow circle for your own.',
       geminiSeat: 'Gemini seat',
       serverKeyNoteGem: 'Gemini’s key is managed on the server — it is never typed in here and never sent to your browser.',
@@ -1995,7 +2033,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       advanced: 'پیشرفته — مدل و شخصیت', keyAdded: '✓ وصل است', keyMissing: 'روی سرور تنظیم نشده',
       doneBtn: 'تمام', savedAuto: 'تغییرات به‌طور خودکار در این مرورگر ذخیره می‌شوند.',
       testKeys: 'آزمایش کلیدها', testBtnTesting: 'در حال آزمایش…',
-      you: 'شما', displayName: 'نام نمایشی',
+      you: 'شما', displayName: 'نام نمایشی', displayNameHelp: 'پرپلکسیتی و جمینی در گفت‌وگو شما را با این نام صدا می‌کنند.',
+      profilePicture: 'عکس پروفایل', uploadPicture: 'آپلود عکس', removePicture: 'حذف', profilePictureHelp: 'عکس شما به‌جای حرف اول نامتان کنار پیام‌هایتان نشان داده می‌شود. فقط در همین مرورگر می‌ماند — به هیچ سروری فرستاده نمی‌شود.',
+      attachFiles: 'پیوست فایل', attachTooBig: 'این فایل بیش از ۲ مگابایت است — فایل کوچک‌تری انتخاب کنید.', attachLimit: 'حداکثر ۵ فایل در هر پیام.',
       directorBubble: 'رنگ حباب پیام مدیر', directorBubbleHelp: 'پیام‌های شما سمت راست با این رنگ نشان داده می‌شوند تا از پیام‌های پرپلکسیتی و جمینی که سمت چپ هستند جدا باشند. روی یک رنگ بزنید، یا روی دایره رنگین‌کمانی برای رنگ دلخواه خودتان.',
       geminiSeat: 'صندلی جمینی',
       serverKeyNoteGem: 'کلید جمینی روی سرور مدیریت می‌شود — اینجا تایپ نمی‌شود و هرگز به مرورگر شما فرستاده نمی‌شود.',
@@ -2139,7 +2179,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       advanced: 'Avancé — modèle et persona', keyAdded: '✓ Connecté', keyMissing: 'Non configuré sur le serveur',
       doneBtn: 'Terminé', savedAuto: 'Les modifications s’enregistrent automatiquement dans ce navigateur.',
       testKeys: 'Tester les clés', testBtnTesting: 'Test en cours…',
-      you: 'Vous', displayName: 'Nom affiché',
+      you: 'Vous', displayName: 'Nom affiché', displayNameHelp: 'C’est ainsi que Perplexity et Gemini vous appellent dans la discussion.',
+      profilePicture: 'Photo de profil', uploadPicture: 'Importer une photo', removePicture: 'Retirer', profilePictureHelp: 'Votre photo s’affiche à côté de vos messages au lieu de votre initiale. Elle reste dans ce navigateur uniquement — elle n’est envoyée à aucun serveur.',
+      attachFiles: 'Joindre des fichiers', attachTooBig: 'Ce fichier dépasse 2 Mo — choisissez un fichier plus petit.', attachLimit: '5 fichiers maximum par message.',
       directorBubble: 'Couleur de la bulle du Directeur', directorBubbleHelp: 'Vos messages s’affichent à droite dans cette couleur, pour se distinguer de Perplexity et Gemini à gauche. Touchez une couleur, ou le cercle arc-en-ciel pour la vôtre.',
       geminiSeat: 'Siège Gemini',
       serverKeyNoteGem: 'La clé Gemini est gérée sur le serveur — elle n’est jamais tapée ici et n’est jamais envoyée à votre navigateur.',
@@ -2464,8 +2506,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
 
   function cleanMessagesForSave(msgs) {
     return msgs
-      .filter((m) => m && m.text && String(m.text).trim() && !m.pending)
-      .map((m) => ({ id: m.id || uid(), seat: m.seat, name: m.name || '', text: String(m.text), ts: m.ts || now(), mode: m.mode || settings.mode, error: !!m.error, stopped: !!m.stopped }));
+      .filter((m) => m && ((m.text && String(m.text).trim()) || (m.attachments && m.attachments.length)) && !m.pending)
+      .map((m) => ({ id: m.id || uid(), seat: m.seat, name: m.name || '', text: String(m.text || ''), attachments: (m.attachments || []).map((a) => ({ name: a.name, type: a.type, size: a.size, dataUrl: a.dataUrl || '' })), ts: m.ts || now(), mode: m.mode || settings.mode, error: !!m.error, stopped: !!m.stopped }));
   }
 
   /* ---- Save-as-file: every explicit save also downloads a copy ----
@@ -2479,6 +2521,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       const name = m.seat === 'user' ? (m.name || settings.userName) : m.seat === 'system' ? 'System' : ((SEATS[m.seat] && SEATS[m.seat].name) || m.name || m.seat);
       const time = new Date(m.ts || now()).toLocaleString(localeTag());
       lines.push(`**${name}** — ${time}`, '', String(m.text || ''), '');
+      if (m.attachments && m.attachments.length) lines.push('', '[Attached files: ' + m.attachments.map((a) => a.name).join(', ') + ']', '');
     }
     return lines.join('\n');
   }
@@ -2848,6 +2891,69 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     if (force || nearBottom()) els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
   }
 
+  /* ---------------- file attachments ----------------
+     Files are read as data URLs (max 2 MB each, max 5 per message)
+     so an image shows as a thumbnail and any file can be downloaded
+     from the bubble — in the session, and in a chat saved to the
+     Library. The AIs only get the file names, not the file contents:
+     they cannot open or read attached files. */
+  let pendingAttachments = [];
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function attachmentsHtml(msg) {
+    if (!msg.attachments || !msg.attachments.length) return '';
+    return '<div class="attachments">' + msg.attachments.map((a) => {
+      const name = escapeHtml(a.name || 'file');
+      const size = a.size ? ' · ' + escapeHtml(fmtSize(a.size)) : '';
+      if (a.type && a.type.startsWith('image/') && a.dataUrl) {
+        return `<a href="${escapeHtml(a.dataUrl)}" target="_blank" rel="noopener"><img class="attachment-img" src="${escapeHtml(a.dataUrl)}" alt="${name}" /></a><span style="font-size:var(--text-xs);color:var(--text-muted)">${name}${size}</span>`;
+      }
+      return `<a class="attachment-file" href="${escapeHtml(a.dataUrl || '')}" download="${name}">📎 <span>${name}${size}</span></a>`;
+    }).join('') + '</div>';
+  }
+  function renderAttachPreview() {
+    const el = document.getElementById('attachPreview');
+    if (!el) return;
+    el.innerHTML = pendingAttachments.map((a, i) =>
+      `<span class="attach-chip"><span>${escapeHtml(a.name)}</span><button type="button" data-attach-remove="${i}" aria-label="Remove ${escapeHtml(a.name)}">×</button></span>`).join('');
+    el.querySelectorAll('[data-attach-remove]').forEach((b) => {
+      b.addEventListener('click', () => { pendingAttachments.splice(Number(b.dataset.attachRemove), 1); renderAttachPreview(); });
+    });
+  }
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('read failed'));
+      r.readAsDataURL(file);
+    });
+  }
+  async function addAttachments(files) {
+    for (const file of Array.from(files || [])) {
+      if (pendingAttachments.length >= 5) { toast(t('attachLimit')); break; }
+      if (file.size > 2 * 1024 * 1024) { toast(t('attachTooBig')); continue; }
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        pendingAttachments.push({ name: file.name, type: file.type || '', size: file.size, dataUrl });
+      } catch (e) { toast(t('attachTooBig')); }
+    }
+    renderAttachPreview();
+  }
+
+  /* ---------------- profile picture ---------------- */
+  function renderProfilePicPreview() {
+    const el = document.getElementById('profilePicPreview');
+    if (!el) return;
+    if (settings.profilePicture) {
+      el.innerHTML = `<img src="${escapeHtml(settings.profilePicture)}" alt="" />`;
+    } else {
+      el.textContent = (settings.userName.trim()[0] || 'D').toUpperCase();
+    }
+  }
+
   function buildMessageDom(msg) {
     const seat = msg.seat;
     const wrap = document.createElement('article');
@@ -2867,7 +2973,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ? `<div class="avatar-col"><div class="avatar avatar-img"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJQZXJwbGV4aXR5IGF2YXRhciDigJQgZ2xvd2luZyBjb21wYXNzIHN0YXIgbmV0d29yayBvbiBkYXJrIG5hdnkiPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iNzglIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJBMzI2NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUyJSIgc3RvcC1jb2xvcj0iIzIwMjY0RSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjE2MkYiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNvcmVHbG93IiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGNkUwIiBzdG9wLW9wYWNpdHk9IjAuOTUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIzOCUiIHN0b3AtY29sb3I9IiNGRkU5QjgiIHN0b3Atb3BhY2l0eT0iMC4zOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkU5QjgiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idGVhbExpbmUiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjM0VERkQyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMjVDMkI0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFCN0E4QyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNvZnRHbG93IiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIxODAlIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMi4yIiByZXN1bHQ9ImIiLz4KICAgICAgPGZlTWVyZ2U+CiAgICAgICAgPGZlTWVyZ2VOb2RlIGluPSJiIi8+CiAgICAgICAgPGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+CiAgICAgIDwvZmVNZXJnZT4KICAgIDwvZmlsdGVyPgogICAgPGZpbHRlciBpZD0ic3Rhckdsb3ciIHg9Ii02MCUiIHk9Ii02MCUiIHdpZHRoPSIyMjAlIiBoZWlnaHQ9IjIyMCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgoKICA8IS0tIERhcmsgbmF2eSByb3VuZGVkIHNxdWFyZSAtLT4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMTE4IiBoZWlnaHQ9IjExOCIgcng9IjI4IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSIxMTgiIGhlaWdodD0iMTE4IiByeD0iMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1QzJCNCIgc3Ryb2tlLW9wYWNpdHk9IjAuMjIiIHN0cm9rZS13aWR0aD0iMSIvPgoKICA8IS0tIEFtYmllbnQgY29yZSBnbG93IC0tPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM0IiBmaWxsPSJ1cmwoI2NvcmVHbG93KSIvPgoKICA8IS0tIFJvdW5kZWQgaGV4YWdvbiDigJQgb3V0ZXIgLS0+CiAgPHBhdGggZD0iTTYwIDE0LjUgTDk3LjUgMzYuMiBMOTcuNSA4My44IEw2MCAxMDUuNSBMMjIuNSA4My44IEwyMi41IDM2LjIgWiIKICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9InVybCgjdGVhbExpbmUpIiBzdHJva2Utd2lkdGg9IjEuMzUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuOTUiLz4KICA8IS0tIFJvdW5kZWQgaGV4YWdvbiDigJQgaW5uZXIsIGZhaW50ZXIgLS0+CiAgPHBhdGggZD0iTTYwIDIzIEw4OS41IDQwLjIgTDg5LjUgNzkuOCBMNjAgOTcgTDMwLjUgNzkuOCBMMzAuNSA0MC4yIFoiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjAuNzUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuMzgiLz4KCiAgPCEtLSBOZXR3b3JrOiB0aGluIGludGVybG9ja2luZyBsaW5lcyBsaW5raW5nIGV2ZXJ5IHBvaW50IHRvIHRoZSBjZW50cmUgLS0+CiAgPGcgc3Ryb2tlPSIjN0ZFOEREIiBzdHJva2Utd2lkdGg9IjAuODUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC42MiI+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjYwIiB5Mj0iMTQuNSIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI5Ny41IiB5Mj0iMzYuMiIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI5Ny41IiB5Mj0iODMuOCIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI2MCIgeTI9IjEwNS41Ii8+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjIyLjUiIHkyPSI4My44Ii8+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjIyLjUiIHkyPSIzNi4yIi8+CiAgICA8IS0tIGNyb3NzLWxpbmtzIGJldHdlZW4gbmVpZ2hib3VycyAtLT4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjE0LjUiIHgyPSI5Ny41IiB5Mj0iODMuOCIgb3BhY2l0eT0iMC40NSIvPgogICAgPGxpbmUgeDE9Ijk3LjUiIHkxPSIzNi4yIiB4Mj0iMjIuNSIgeTI9IjgzLjgiIG9wYWNpdHk9IjAuNDUiLz4KICAgIDxsaW5lIHgxPSIyMi41IiB5MT0iMzYuMiIgeDI9IjYwIiB5Mj0iMTA1LjUiIG9wYWNpdHk9IjAuNDUiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjI4Ij4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjIzIiB4Mj0iODkuNSIgeTI9Ijc5LjgiLz4KICAgIDxsaW5lIHgxPSI4OS41IiB5MT0iNDAuMiIgeDI9IjMwLjUiIHkyPSI3OS44Ii8+CiAgICA8bGluZSB4MT0iMzAuNSIgeTE9IjQwLjIiIHgyPSI2MCIgeTI9Ijk3Ii8+CiAgPC9nPgoKICA8IS0tIE5ldHdvcmsgbm9kZXMgb24gdGhlIGhleGFnb24gLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NvZnRHbG93KSI+CiAgICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjE0LjUiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iOTcuNSIgY3k9IjM2LjIiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iOTcuNSIgY3k9IjgzLjgiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIxMDUuNSIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iODMuOCIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iMzYuMiIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8IS0tIHNtYWxsZXIgbWlkLW5ldHdvcmsgcG9pbnRzIC0tPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMS43IiBmaWxsPSIjMjVDMkI0Ii8+CiAgICA8Y2lyY2xlIGN4PSI3OSIgY3k9IjQ4IiByPSIxLjciIGZpbGw9IiMyNUMyQjQiLz4KICAgIDxjaXJjbGUgY3g9Ijc5IiBjeT0iNzIiIHI9IjEuNyIgZmlsbD0iIzI1QzJCNCIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI4MyIgcj0iMS43IiBmaWxsPSIjMjVDMkI0Ii8+CiAgICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjcyIiByPSIxLjciIGZpbGw9IiMyNUMyQjQiLz4KICAgIDxjaXJjbGUgY3g9IjQxIiBjeT0iNDgiIHI9IjEuNyIgZmlsbD0iIzI1QzJCNCIvPgogIDwvZz4KCiAgPCEtLSBDb21wYXNzIHN0YXIg4oCUIHNvZnQgZ2xvdyBjb3B5IHVuZGVybmVhdGggLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3N0YXJHbG93KSIgb3BhY2l0eT0iMC45Ij4KICAgIDxwYXRoIGQ9Ik02MCAzMCBMNjUuMiA1NC44IEw5MCA2MCBMNjUuMiA2NS4yIEw2MCA5MCBMNTQuOCA2NS4yIEwzMCA2MCBMNTQuOCA1NC44IFoiIGZpbGw9IiNGRkVGQzQiLz4KICAgIDxwYXRoIGQ9Ik02MCA0MS41IEw2My42IDU2LjQgTDc4LjUgNjAgTDYzLjYgNjMuNiBMNjAgNzguNSBMNTYuNCA2My42IEw0MS41IDYwIEw1Ni40IDU2LjQgWiIgZmlsbD0iI0ZGRjhFNyIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNjAgNjApIiBvcGFjaXR5PSIwLjkyIi8+CiAgPC9nPgogIDwhLS0gQ29tcGFzcyBzdGFyIOKAlCBjcmlzcCB3YXJtLXdoaXRlIGNvcmUgLS0+CiAgPHBhdGggZD0iTTYwIDMwIEw2NS4yIDU0LjggTDkwIDYwIEw2NS4yIDY1LjIgTDYwIDkwIEw1NC44IDY1LjIgTDMwIDYwIEw1NC44IDU0LjggWiIgZmlsbD0iI0ZGRkJFQiIgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik02MCA0MS41IEw2My42IDU2LjQgTDc4LjUgNjAgTDYzLjYgNjMuNiBMNjAgNzguNSBMNTYuNCA2My42IEw0MS41IDYwIEw1Ni40IDU2LjQgWiIgZmlsbD0iI0ZGRkZGRiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNjAgNjApIiBvcGFjaXR5PSIwLjk1Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNC42IiBmaWxsPSIjMjAyNjRFIiBzdHJva2U9IiNGRkZCRUIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMS45IiBmaWxsPSIjRkZGQkVCIi8+Cjwvc3ZnPgo=" alt="" width="46" height="46" aria-hidden="true" /></div><span class="avatar-name avatar-name-pplx">Perplexity</span></div>`
       : seat === 'gemini'
       ? `<div class="avatar-col"><div class="avatar avatar-img"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJHZW1pbmkgYXZhdGFyIOKAlCB0d2luIHN0YXJzLCBvbmUgc2t5IGJsdWUgYW5kIG9uZSB3YXJtIHllbGxvdywgaW4gYSBjaXJjdWxhciBuZXR3b3JrIG9uIGRhcmsgbmF2eSI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iMzglIiByPSI3OCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMkEzMjY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTIlIiBzdG9wLWNvbG9yPSIjMjAyNjRFIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzEyMTYyRiIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iY29yZUdsb3ciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEQ0VCRkYiIHN0b3Atb3BhY2l0eT0iMC41NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjQ1JSIgc3RvcC1jb2xvcj0iI0ZGRTlCOCIgc3RvcC1vcGFjaXR5PSIwLjIyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGRTlCOCIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaW5nTGluZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM3RkE4REMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM1QjhFQzQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjVDMkI0Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic29mdEdsb3ciIHg9Ii00MCUiIHk9Ii00MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjE4MCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIyLjIiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJzdGFyR2xvdyIgeD0iLTYwJSIgeT0iLTYwJSIgd2lkdGg9IjIyMCUiIGhlaWdodD0iMjIwJSI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8c3R5bGU+CiAgICAgIC5zdGFyLWJsdWUsIC5zdGFyLXllbGxvdyB7CiAgICAgICAgdHJhbnNmb3JtLWJveDogZmlsbC1ib3g7CiAgICAgICAgdHJhbnNmb3JtLW9yaWdpbjogY2VudGVyOwogICAgICAgIHdpbGwtY2hhbmdlOiB0cmFuc2Zvcm07CiAgICAgIH0KICAgICAgLnN0YXItYmx1ZSB7IGFuaW1hdGlvbjogZHJpZnQtYmx1ZSA4cyBlYXNlLWluLW91dCBpbmZpbml0ZTsgfQogICAgICAuc3Rhci15ZWxsb3cgeyBhbmltYXRpb246IGRyaWZ0LXllbGxvdyA4cyBlYXNlLWluLW91dCBpbmZpbml0ZTsgfQogICAgICBAa2V5ZnJhbWVzIGRyaWZ0LWJsdWUgewogICAgICAgIDAlLCAxMDAlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoMCwgMCkgcm90YXRlKDBkZWcpOyB9CiAgICAgICAgMjUlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoMS42cHgsIC0yLjJweCkgcm90YXRlKDRkZWcpOyB9CiAgICAgICAgNTAlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoMC40cHgsIC0zLjJweCkgcm90YXRlKDBkZWcpOyB9CiAgICAgICAgNzUlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTEuNnB4LCAtMS4ycHgpIHJvdGF0ZSgtNGRlZyk7IH0KICAgICAgfQogICAgICBAa2V5ZnJhbWVzIGRyaWZ0LXllbGxvdyB7CiAgICAgICAgMCUsIDEwMCUgeyB0cmFuc2Zvcm06IHRyYW5zbGF0ZSgwLCAwKSByb3RhdGUoMGRlZyk7IH0KICAgICAgICAyNSUgeyB0cmFuc2Zvcm06IHRyYW5zbGF0ZSgtMS42cHgsIDEuNHB4KSByb3RhdGUoLTRkZWcpOyB9CiAgICAgICAgNTAlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTAuNHB4LCAzcHgpIHJvdGF0ZSgwZGVnKTsgfQogICAgICAgIDc1JSB7IHRyYW5zZm9ybTogdHJhbnNsYXRlKDEuNnB4LCAxLjJweCkgcm90YXRlKDRkZWcpOyB9CiAgICAgIH0KICAgICAgQG1lZGlhIChwcmVmZXJzLXJlZHVjZWQtbW90aW9uOiByZWR1Y2UpIHsKICAgICAgICAuc3Rhci1ibHVlLCAuc3Rhci15ZWxsb3cgeyBhbmltYXRpb246IG5vbmU7IH0KICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDwhLS0gRGFyayBuYXZ5IGNpcmNsZSAtLT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI1OSIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI1OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utb3BhY2l0eT0iMC4yNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CgogIDwhLS0gQW1iaWVudCBjb3JlIGdsb3cgLS0+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzYiIGZpbGw9InVybCgjY29yZUdsb3cpIi8+CgogIDwhLS0gQ2lyY3VsYXIgbmV0d29yayBmcmFtZSDigJQgb3V0ZXIgYW5kIGlubmVyIHJpbmdzLCBsaWtlIFBlcnBsZXhpdHkncyBoZXhhZ29uIGJ1dCByb3VuZCAtLT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NS41IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcmluZ0xpbmUpIiBzdHJva2Utd2lkdGg9IjEuMzUiIG9wYWNpdHk9IjAuOTUiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIzNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utd2lkdGg9IjAuNzUiIG9wYWNpdHk9IjAuMzgiLz4KCiAgPCEtLSBOZXR3b3JrOiB0aGluIGludGVybG9ja2luZyBsaW5lcyBsaW5raW5nIHJpbmcgcG9pbnRzIHRvIHRoZSBjZW50cmUgYnJpZGdlIC0tPgogIDxnIHN0cm9rZT0iI0E5QzhFRSIgc3Ryb2tlLXdpZHRoPSIwLjg1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI2MCIgeTI9IjE0LjUiLz4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iOTkuNCIgeTI9IjM3LjMiLz4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iOTkuNCIgeTI9IjgyLjciLz4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iNjAiIHkyPSIxMDUuNSIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSIyMC42IiB5Mj0iODIuNyIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSIyMC42IiB5Mj0iMzcuMyIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iMTQuNSIgeDI9Ijk5LjQiIHkyPSI4Mi43IiBvcGFjaXR5PSIwLjQ1Ii8+CiAgICA8bGluZSB4MT0iOTkuNCIgeTE9IjM3LjMiIHgyPSIyMC42IiB5Mj0iODIuNyIgb3BhY2l0eT0iMC40NSIvPgogICAgPGxpbmUgeDE9IjIwLjYiIHkxPSIzNy4zIiB4Mj0iNjAiIHkyPSIxMDUuNSIgb3BhY2l0eT0iMC40NSIvPgogICAgPCEtLSB0aGUgbGluayBiZXR3ZWVuIHRoZSB0d2lucyAtLT4KICAgIDxsaW5lIHgxPSI0NCIgeTE9IjYwIiB4Mj0iNzYiIHkyPSI2MCIgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9IjAuOCIvPgogIDwvZz4KCiAgPCEtLSBOZXR3b3JrIG5vZGVzIG9uIHRoZSByaW5nIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzb2Z0R2xvdykiPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIxNC41IiByPSIzLjEiIGZpbGw9IiNFRkZGRkMiIHN0cm9rZT0iIzdGQThEQyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9Ijk5LjQiIGN5PSIzNy4zIiByPSIzLjEiIGZpbGw9IiNFRkZGRkMiIHN0cm9rZT0iIzdGQThEQyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9Ijk5LjQiIGN5PSI4Mi43IiByPSIzLjEiIGZpbGw9IiNFRkZGRkMiIHN0cm9rZT0iIzI1QzJCNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9IjYwIiBjeT0iMTA1LjUiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iMjAuNiIgY3k9IjgyLjciIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iMjAuNiIgY3k9IjM3LjMiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMS43IiBmaWxsPSIjN0ZBOERDIi8+CiAgICA8Y2lyY2xlIGN4PSI3OSIgY3k9IjQ4IiByPSIxLjciIGZpbGw9IiM3RkE4REMiLz4KICAgIDxjaXJjbGUgY3g9Ijc5IiBjeT0iNzIiIHI9IjEuNyIgZmlsbD0iI0ZGRDkzRCIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI4MyIgcj0iMS43IiBmaWxsPSIjRkZEOTNEIi8+CiAgICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjcyIiByPSIxLjciIGZpbGw9IiM3RkE4REMiLz4KICAgIDxjaXJjbGUgY3g9IjQxIiBjeT0iNDgiIHI9IjEuNyIgZmlsbD0iI0ZGRDkzRCIvPgogIDwvZz4KCiAgPCEtLSBUd2luIHN0YXIg4oCUIHNreSBibHVlIChsZWZ0IHR3aW4pLiBTbG93IGRyaWZ0IHZpYSBDU1MgYWJvdmUuIC0tPgogIDxnIGNsYXNzPSJzdGFyLWJsdWUiPgogICAgPGcgZmlsdGVyPSJ1cmwoI3N0YXJHbG93KSIgb3BhY2l0eT0iMC45Ij4KICAgICAgPHBhdGggZD0iTTQ0IDM4IEw0OC4yIDU1LjggTDY2IDYwIEw0OC4yIDY0LjIgTDQ0IDgyIEwzOS44IDY0LjIgTDIyIDYwIEwzOS44IDU1LjggWiIgZmlsbD0iIzdGQThEQyIvPgogICAgPC9nPgogICAgPHBhdGggZD0iTTQ0IDM4IEw0OC4yIDU1LjggTDY2IDYwIEw0OC4yIDY0LjIgTDQ0IDgyIEwzOS44IDY0LjIgTDIyIDYwIEwzOS44IDU1LjggWiIgZmlsbD0iI0E5Q0ZGRiIgc3Ryb2tlPSIjRENFQkZGIiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTQ0IDQ3IEw0Ni40IDU3LjYgTDU3IDYwIEw0Ni40IDYyLjQgTDQ0IDczIEw0MS42IDYyLjQgTDMxIDYwIEw0MS42IDU3LjYgWiIgZmlsbD0iI0VBRjNGRiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNDQgNjApIiBvcGFjaXR5PSIwLjkyIi8+CiAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjYwIiByPSIzLjYiIGZpbGw9IiMyMDI2NEUiIHN0cm9rZT0iI0VBRjNGRiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNjAiIHI9IjEuNSIgZmlsbD0iI0VBRjNGRiIvPgogIDwvZz4KCiAgPCEtLSBUd2luIHN0YXIg4oCUIHdhcm0geWVsbG93IChyaWdodCB0d2luKS4gU2xvdyBkcmlmdCwgb3Bwb3NpdGUgcGhhc2UuIC0tPgogIDxnIGNsYXNzPSJzdGFyLXllbGxvdyI+CiAgICA8ZyBmaWx0ZXI9InVybCgjc3Rhckdsb3cpIiBvcGFjaXR5PSIwLjkiPgogICAgICA8cGF0aCBkPSJNNzYgMzggTDgwLjIgNTUuOCBMOTggNjAgTDgwLjIgNjQuMiBMNzYgODIgTDcxLjggNjQuMiBMNTQgNjAgTDcxLjggNTUuOCBaIiBmaWxsPSIjRkZEOTNEIi8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNNzYgMzggTDgwLjIgNTUuOCBMOTggNjAgTDgwLjIgNjQuMiBMNzYgODIgTDcxLjggNjQuMiBMNTQgNjAgTDcxLjggNTUuOCBaIiBmaWxsPSIjRkZFMDY2IiBzdHJva2U9IiNGRkYzRDYiIHN0cm9rZS13aWR0aD0iMC42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNzYgNDcgTDc4LjQgNTcuNiBMODkgNjAgTDc4LjQgNjIuNCBMNzYgNzMgTDczLjYgNjIuNCBMNjMgNjAgTDczLjYgNTcuNiBaIiBmaWxsPSIjRkZGQkVCIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSA3NiA2MCkiIG9wYWNpdHk9IjAuOTIiLz4KICAgIDxjaXJjbGUgY3g9Ijc2IiBjeT0iNjAiIHI9IjMuNiIgZmlsbD0iIzIwMjY0RSIgc3Ryb2tlPSIjRkZGQkVCIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogICAgPGNpcmNsZSBjeD0iNzYiIGN5PSI2MCIgcj0iMS41IiBmaWxsPSIjRkZGQkVCIi8+CiAgPC9nPgoKICA8IS0tIENlbnRyZSBicmlkZ2Ugbm9kZSB3aGVyZSB0aGUgdHdpbnMgbGluayAtLT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyLjQiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzIwMjY0RSIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPC9zdmc+Cg==" alt="" width="46" height="46" aria-hidden="true" /></div><span class="avatar-name avatar-name-gem">Gemini</span></div>`
-      : `<div class="avatar" aria-hidden="true">${escapeHtml(initial)}</div>`;
+      : (seat === 'user' && settings.profilePicture
+        ? `<div class="avatar avatar-img"><img src="${escapeHtml(settings.profilePicture)}" alt="" /></div>`
+        : `<div class="avatar" aria-hidden="true">${escapeHtml(initial)}</div>`);
     wrap.innerHTML =
       avatarHtml +
       `<div class="msg-body">` +
@@ -2995,7 +3103,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         `<span class="retry-note" role="status">${escapeHtml(msg.retryInfo)}</span>`;
       return;
     }
-    if (msg.seat === 'user') bubble.innerHTML = renderUserText(msg.text);
+    if (msg.seat === 'user') bubble.innerHTML = renderUserText(msg.text) + attachmentsHtml(msg);
     else {
       let html = renderMarkdown(msg.text);
       if (msg.mode === 'sources' && !msg.pending && msg.text) {
@@ -3592,7 +3700,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     return messages
       .filter((m) => !m.mode || m.mode === settings.mode)
       .filter((m) => m.seat === 'user' || m.seat === 'perplexity' || m.seat === 'gemini')
-      .filter((m) => m.text && m.text.trim())
+      .filter((m) => (m.aiText || m.text) && String(m.aiText || m.text).trim())
+      .map((m) => (m.aiText ? Object.assign({}, m, { text: m.aiText }) : m))
       .slice(-20); // lean history: fewer tokens per request, more turns before limits
   }
 
@@ -4165,14 +4274,22 @@ ${langRule}`;
 
   async function sendMessage() {
     const rawText = els.input.value.trim();
-    if (!rawText || running) return;
+    if ((!rawText && !pendingAttachments.length) || running) return;
     els.input.value = '';
     autosize();
 
     const mode = settings.mode;
     // In Source Finder, wrap the question so the AI knows to hunt for links even in history
     const text = rawText;
-    pushMessage({ seat: 'user', name: settings.userName, text, mode });
+    const attachments = pendingAttachments.slice();
+    pendingAttachments = [];
+    renderAttachPreview();
+    // The AIs get the file names so they know something was attached;
+    // they cannot open or read the file contents themselves.
+    const aiText = attachments.length
+      ? (text ? text + '\n' : '') + '[Attached files: ' + attachments.map((a) => a.name).join(', ') + ' — I cannot open these files, only their names are shared.]'
+      : text;
+    pushMessage({ seat: 'user', name: settings.userName, text, attachments, mode, aiText });
 
     let targets = [];
     if (mode === 'guide') {
@@ -4351,6 +4468,7 @@ ${langRule}`;
 
   function loadSettingsIntoDom() {
     $('#setUserName').value = settings.userName;
+    renderProfilePicPreview();
     applyDirectorBubbleColor();
     $('#setGeminiModel').value = settings.geminiModel;
     $('#setGeminiModelCustom').value = settings.geminiModelCustom;
@@ -4655,7 +4773,44 @@ ${langRule}`;
     });
 
     // keep user-name changes live in seat chips
-    $('#setUserName').addEventListener('input', (e) => { settings.userName = e.target.value; });
+    $('#setUserName').addEventListener('input', (e) => { settings.userName = e.target.value; renderProfilePicPreview(); });
+
+    // Attach files from the composer (paperclip button)
+    const fileInput = document.getElementById('fileInput');
+    const btnAttach = document.getElementById('btnAttach');
+    if (btnAttach && fileInput) {
+      btnAttach.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async () => {
+        await addAttachments(fileInput.files);
+        fileInput.value = '';
+      });
+    }
+
+    // Profile picture: upload / remove (Settings → You)
+    const picInput = document.getElementById('setProfilePicInput');
+    const btnUploadPic = document.getElementById('btnUploadProfilePic');
+    const btnRemovePic = document.getElementById('btnRemoveProfilePic');
+    if (btnUploadPic && picInput) {
+      btnUploadPic.addEventListener('click', () => picInput.click());
+      picInput.addEventListener('change', async () => {
+        const file = picInput.files && picInput.files[0];
+        picInput.value = '';
+        if (!file) return;
+        if (file.size > 500 * 1024) { toast(t('attachTooBig')); return; }
+        try {
+          settings.profilePicture = await readFileAsDataUrl(file);
+          persistSettings();
+          renderProfilePicPreview();
+        } catch (e) { toast(t('attachTooBig')); }
+      });
+    }
+    if (btnRemovePic) {
+      btnRemovePic.addEventListener('click', () => {
+        settings.profilePicture = '';
+        persistSettings();
+        renderProfilePicPreview();
+      });
+    }
 
     // Director bubble colour: swatches + custom colour picker
     document.querySelectorAll('#directorBubbleSwatches .color-swatch').forEach((s) => {
