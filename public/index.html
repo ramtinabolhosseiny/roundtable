@@ -1122,13 +1122,14 @@ html[dir='rtl'] .advanced summary .adv-chevron { margin-left: 0; margin-right: a
   font-size: var(--text-sm);
   box-shadow: var(--shadow-md);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   z-index: 60;
-  transition: opacity 220ms ease, transform 220ms ease;
+  transition: opacity 220ms ease, transform 220ms ease, visibility 0s linear 220ms;
   max-width: min(90vw, 48ch);
   text-align: center;
 }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); transition: opacity 220ms ease, transform 220ms ease, visibility 0s; cursor: pointer; }
 
 /* ============ Language picker + Farsi (RTL) ============ */
 .lang-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
@@ -3051,12 +3052,21 @@ html[dir='rtl'] .field input[type='password'] { direction: ltr; text-align: left
 
   /* ---------------- toast ---------------- */
   let toastTimer = null;
+  function hideToast() {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    els.toast.classList.remove('show');
+  }
   function toast(text, ms) {
     els.toast.textContent = text;
     els.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove('show'), ms || 2600);
+    // Toasts now hide after 2 seconds (was 2.6s) and can be tapped to
+    // dismiss at once — a toast must never linger on screen.
+    toastTimer = setTimeout(hideToast, ms || 2000);
   }
+  // Tap a toast to dismiss it immediately.
+  els.toast.addEventListener('click', hideToast);
 
   /* ---------------- voice: speech recognition, TTS, notifications ---------------- */
   let availableVoices = [];
