@@ -1104,11 +1104,10 @@ a, button, input, textarea, select {
 .lib-delete:hover { border-color: var(--error); background: var(--error-tint); }
 .lib-delete.confirming { background: var(--error); color: #fff; border-color: var(--error); }
 
-/* ============ Feedback ============ */
-.feedback-intro { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.55; }
-.feedback-intro a { word-break: break-all; }
-.feedback-form { display: flex; flex-direction: column; }
-.feedback-form .field input[type='text'], .feedback-form .field input[type='email'], .feedback-form .field select, .feedback-form .field textarea {
+/* ============ Ideas feed ============ */
+.ideas-intro { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.55; }
+.ideas-form { display: flex; flex-direction: column; }
+.ideas-form .field input[type='text'], .ideas-form .field textarea {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1117,24 +1116,31 @@ a, button, input, textarea, select {
   width: 100%;
   min-height: 44px;
 }
-.feedback-form .field textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
-.feedback-form .field input:focus, .feedback-form .field select:focus, .feedback-form .field textarea:focus {
+.ideas-form .field textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+.ideas-form .field input:focus, .ideas-form .field textarea:focus {
   border-color: var(--director-bright);
   outline: none;
   box-shadow: 0 0 0 3px var(--director-tint);
 }
-.feedback-note { font-size: var(--text-xs); color: var(--text-faint); line-height: 1.5; margin-top: var(--space-2); }
-.feedback-success {
-  border: 1px solid #8bc48a;
-  background: rgba(107,170,69,.10);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-5);
-  display: flex; flex-direction: column; gap: var(--space-3);
-}
-.feedback-success h3 { font-size: var(--text-base); font-weight: 700; line-height: 1.3; }
-.feedback-success p { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.55; }
-.feedback-success-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.feedback-success-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
+.ideas-sort { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
+.ideas-sort-btn.active { background: var(--surface-offset); border-color: var(--border-strong); font-weight: 700; }
+.ideas-list { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
+.idea-card { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+.idea-title { font-size: var(--text-base); font-weight: 700; line-height: 1.35; }
+.idea-text { font-size: var(--text-sm); color: var(--text); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idea-meta { font-size: var(--text-xs); color: var(--text-faint); }
+.idea-votes { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.vote-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-full); background: var(--surface); font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+.vote-btn.active-like { background: rgba(107,170,69,.18); border-color: #6daa45; }
+.vote-btn.active-dislike { background: rgba(198,66,66,.14); border-color: var(--error); }
+.idea-score { font-size: var(--text-sm); font-weight: 700; }
+.idea-comments-toggle { background: none; border: none; color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; cursor: pointer; padding: 4px 2px; text-align: left; }
+.idea-comments { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--border); padding-top: var(--space-2); }
+.idea-comment { font-size: var(--text-sm); line-height: 1.5; }
+.idea-comment .idea-meta { display: block; }
+.idea-comment-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.idea-comment-form textarea { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); width: 100%; min-height: 56px; resize: vertical; }
+.ideas-empty { font-size: var(--text-sm); color: var(--text-muted); text-align: center; padding: var(--space-4) 0; }
 
 /* Settings auto-speak toggle row */
 .toggle-field { display: flex; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-2); }
@@ -1362,9 +1368,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           <span data-i18n="export">Export</span>
         </button>
-        <button class="btn btn-ghost" id="btnFeedback" data-testid="button-feedback" title="Send feedback">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span data-i18n="feedback">Feedback</span>
+        <button class="btn btn-ghost" id="btnIdeas" data-testid="button-ideas" title="Ideas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span data-i18n="ideas">Ideas</span>
         </button>
         <button class="btn btn-primary" id="btnSettingsPanel" data-testid="button-settings-panel" title="Open Settings — API keys, models, personas, voices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1706,59 +1712,40 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       </div>
     </aside>
 
-    <div class="drawer-scrim" id="feedbackScrim" hidden></div>
+    <div class="drawer-scrim" id="ideasScrim" hidden></div>
 
-    <aside class="drawer" id="feedbackDrawer" role="dialog" aria-modal="true" aria-label="Feedback" aria-hidden="true">
+    <aside class="drawer" id="ideasDrawer" role="dialog" aria-modal="true" aria-label="Ideas" aria-hidden="true">
       <div class="drawer-head">
-        <h2 data-i18n="feedbackHeading">💬 Feedback</h2>
-        <button class="btn btn-icon btn-ghost" id="btnCloseFeedback" data-testid="button-close-feedback" aria-label="Close feedback">
+        <h2 data-i18n="ideasHeading">💡 Ideas</h2>
+        <button class="btn btn-icon btn-ghost" id="btnCloseIdeas" data-testid="button-close-ideas" aria-label="Close ideas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <div class="drawer-body">
-        <p class="feedback-intro" data-i18n-html="feedbackIntro">Tell us what’s working, what’s broken, or what you’d love to see next. When you tap <strong>Send feedback</strong>, your email app will open with your message addressed to <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> — just press Send there to deliver it.</p>
+        <p class="ideas-intro" data-i18n="ideasIntro">Post an idea, vote on other people’s ideas, and add on to them. Everyone on the live site sees the same feed.</p>
 
-        <form class="feedback-form" id="feedbackForm" novalidate>
+        <form class="ideas-form" id="ideasForm" novalidate>
           <div class="field">
-            <label for="feedbackName" data-i18n="feedbackName">Your name (optional)</label>
-            <input type="text" id="feedbackName" data-testid="input-feedback-name" autocomplete="name" placeholder="Your name" />
+            <label for="ideaTitle" data-i18n="ideasTitle">Idea title</label>
+            <input type="text" id="ideaTitle" data-testid="input-idea-title" maxlength="120" data-i18n-ph="ideasTitlePh" placeholder="Give your idea a short title…" />
           </div>
           <div class="field">
-            <label for="feedbackEmail" data-i18n="feedbackEmail">Your email (optional) — so we can reply</label>
-            <input type="email" id="feedbackEmail" data-testid="input-feedback-email" autocomplete="email" placeholder="you@example.com" />
+            <label for="ideaText" data-i18n="ideasText">Your idea</label>
+            <textarea id="ideaText" data-testid="input-idea-text" rows="4" maxlength="2000" data-i18n-ph="ideasTextPh" placeholder="Describe your idea…"></textarea>
+            <p class="field-help" id="ideasError" role="alert" hidden style="color:var(--error); font-weight:600"></p>
           </div>
-          <div class="field">
-            <label for="feedbackType" data-i18n="feedbackType">Type</label>
-            <select id="feedbackType" data-testid="select-feedback-type">
-              <option value="Idea" data-i18n="feedbackTypeIdea">💡 Idea / suggestion</option>
-              <option value="Bug" data-i18n="feedbackTypeBug">🐛 Bug report</option>
-              <option value="Question" data-i18n="feedbackTypeQuestion">❓ Question</option>
-              <option value="Other" data-i18n="feedbackTypeOther">💬 Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="feedbackMessage" data-i18n="feedbackMessage">Your feedback</label>
-            <textarea id="feedbackMessage" data-testid="input-feedback-message" rows="6" data-i18n-ph="feedbackMessagePh" placeholder="What would you like to tell us?"></textarea>
-            <p class="field-help" id="feedbackError" role="alert" hidden style="color:var(--error); font-weight:600"></p>
-          </div>
-          <button class="btn btn-primary" id="btnSendFeedback" data-testid="button-send-feedback" type="submit" style="width:100%; justify-content:center; min-height:48px">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
-            <span data-i18n="feedbackSend">Send feedback</span>
+          <button class="btn btn-primary" id="btnPostIdea" data-testid="button-post-idea" type="submit" style="width:100%; justify-content:center; min-height:48px">
+            <span data-i18n="ideasPost">Post idea</span>
           </button>
-          <p class="feedback-note" data-i18n="feedbackNote">This opens your email app — nothing is sent until you press Send in your email. No account or sign-in needed here.</p>
         </form>
 
-        <div class="feedback-success" id="feedbackSuccess" hidden>
-          <h3 data-i18n="feedbackSentTitle">Your email app should be open ✓</h3>
-          <p data-i18n-html="feedbackSentBody">Your feedback is addressed to <strong>ramtinabolhosseiny@gmail.com</strong>. Press <strong>Send</strong> in your email app to deliver it. If your email app didn’t open, copy your feedback below and email it manually.</p>
-          <div class="feedback-success-actions">
-            <button class="btn btn-ghost" id="btnCopyFeedback" data-testid="button-copy-feedback" type="button" style="border:1px solid var(--border-strong)"><span data-i18n="feedbackCopy">Copy feedback</span></button>
-            <button class="btn btn-ghost" id="btnFeedbackAgain" data-testid="button-feedback-again" type="button" style="border:1px solid var(--border-strong)"><span data-i18n="feedbackAgain">Write another</span></button>
-          </div>
-          <p class="field-help" id="feedbackCopyStatus" aria-live="polite"></p>
+        <div class="ideas-sort" role="group" aria-label="Sort ideas">
+          <button class="btn btn-ghost ideas-sort-btn active" id="ideasSortTop" type="button" data-sort="top" data-i18n="ideasSortTop">Top</button>
+          <button class="btn btn-ghost ideas-sort-btn" id="ideasSortNew" type="button" data-sort="new" data-i18n="ideasSortNew">New</button>
         </div>
-
-        <p class="privacy-note" data-i18n-html="feedbackDirect">Prefer email directly? Write to <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> any time.</p>
+        <p class="field-help" id="ideasStatus" aria-live="polite"></p>
+        <div class="ideas-list" id="ideasList" aria-live="polite"></div>
+        <p class="ideas-empty" id="ideasEmpty" hidden data-i18n="ideasEmpty">No ideas yet — be the first to post one!</p>
       </div>
     </aside>
 
@@ -1915,17 +1902,18 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       libraryIntro: 'Your saved chats live here and <strong>stay saved</strong> in this browser — even after you close or reload Roundtable. Saving a chat also <strong>downloads it as a file</strong> to this device. Tap <strong>Open</strong> to pick a chat back up, or <strong>Delete</strong> to remove it for good.',
       saveCurrentChat: '💾 Save current chat', newChatPlus: '＋ New chat',
       libraryPrivacy: 'Saved chats are stored only in this browser on this device, just like your keys, and each save also downloads a Markdown file copy to this device. Deleting a chat here removes it from storage straight away — there is no undo, so the delete button asks you to confirm first. The downloaded file copy is yours to keep or delete from your downloads.',
-      feedback: 'Feedback', feedbackHeading: '💬 Feedback', closeFeedback: 'Close feedback', feedbackAria: 'Feedback',
-      feedbackIntro: 'Tell us what’s working, what’s broken, or what you’d love to see next. When you tap <strong>Send feedback</strong>, your email app will open with your message addressed to <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> — just press Send there to deliver it.',
-      feedbackName: 'Your name (optional)', feedbackEmail: 'Your email (optional) — so we can reply',
-      feedbackType: 'Type', feedbackTypeIdea: '💡 Idea / suggestion', feedbackTypeBug: '🐛 Bug report', feedbackTypeQuestion: '❓ Question', feedbackTypeOther: '💬 Other',
-      feedbackMessage: 'Your feedback', feedbackMessagePh: 'What would you like to tell us?',
-      feedbackSend: 'Send feedback', feedbackNote: 'This opens your email app — nothing is sent until you press Send in your email. No account or sign-in needed here.',
-      feedbackSentTitle: 'Your email app should be open ✓', feedbackSentBody: 'Your feedback is addressed to <strong>ramtinabolhosseiny@gmail.com</strong>. Press <strong>Send</strong> in your email app to deliver it. If your email app didn’t open, copy your feedback below and email it manually.',
-      feedbackCopy: 'Copy feedback', feedbackAgain: 'Write another', feedbackCopied: 'Copied ✓ — paste it into an email to ramtinabolhosseiny@gmail.com',
-      feedbackCopyFailed: 'Copy didn’t work — select the text in the form above and copy it manually.',
-      feedbackEmpty: 'Please write your feedback first.', feedbackToastOpened: 'Opening your email app — press Send there to deliver your feedback',
-      feedbackDirect: 'Prefer email directly? Write to <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> any time.',
+      ideas: 'Ideas', ideasHeading: '💡 Ideas', closeIdeas: 'Close ideas', ideasAria: 'Ideas — share and vote on ideas',
+      ideasIntro: 'Post an idea, vote on other people’s ideas, and add on to them. Everyone on the live site sees the same feed.',
+      ideasTitle: 'Idea title', ideasTitlePh: 'Give your idea a short title…',
+      ideasText: 'Your idea', ideasTextPh: 'Describe your idea…',
+      ideasPost: 'Post idea', ideasPostEmpty: 'Give your idea a title and a few words first.',
+      ideasSortTop: 'Top', ideasSortNew: 'New',
+      ideasEmpty: 'No ideas yet — be the first to post one!',
+      ideasComments: '{n} comment{s}', ideasShowComments: 'Show comments', ideasHideComments: 'Hide comments',
+      ideasCommentPh: 'Add to this idea…', ideasAddComment: 'Add', ideasCommentEmpty: 'Write something first.',
+      ideasPosted: 'Idea posted ✓', ideasCommentPosted: 'Comment added ✓',
+      ideasLoadFailed: 'Couldn’t load the ideas — try again.', ideasVoteFailed: 'Vote didn’t go through — try again.',
+      ideasScore: 'Score: {n}',
       chooseMode: 'Choose a mode', modesLabel: 'Modes', openMenu: 'Open menu', closeMenu: 'Close menu',
       libraryBtnTitle: 'Open your Library — saved chats', participants: 'Participants',
       speakToRoom: 'Speak to the room', stopListening: 'Stop listening', sendMsg: 'Send message', stopMsg: 'Stop generating',
@@ -2061,17 +2049,18 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       libraryIntro: 'گفت‌وگوهای ذخیره‌شده شما اینجا زندگی می‌کنند و در این مرورگر <strong>ذخیره می‌مانند</strong> — حتی بعد از بستن یا بارگذاری دوباره میزگرد. ذخیره کردن گفت‌وگو آن را <strong>به‌صورت فایل هم دانلود</strong> می‌کند. روی <strong>باز کردن</strong> بزنید تا گفت‌وگویی را ادامه دهید، یا روی <strong>حذف</strong> بزنید تا برای همیشه پاک شود.',
       saveCurrentChat: '💾 ذخیره گفت‌وگوی فعلی', newChatPlus: '＋ گفت‌وگوی جدید',
       libraryPrivacy: 'گفت‌وگوهای ذخیره‌شده فقط در این مرورگر روی این دستگاه ذخیره می‌شوند، درست مثل کلیدهای شما. حذف یک گفت‌وگو اینجا آن را فوری از ذخیره‌سازی پاک می‌کند — راه برگشتی نیست، برای همین دکمه حذف اول از شما تأیید می‌خواهد.',
-      feedback: 'بازخورد', feedbackHeading: '💬 بازخورد', closeFeedback: 'بستن بازخورد', feedbackAria: 'بازخورد',
-      feedbackIntro: 'به ما بگویید چه چیزی خوب کار می‌کند، چه چیزی خراب است، یا دوست دارید بعداً چه چیزی ببینید. وقتی روی <strong>فرستادن بازخورد</strong> می‌زنید، برنامه ایمیل شما با پیامی خطاب به <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> باز می‌شود — کافی است آنجا روی فرستادن بزنید تا برسد.',
-      feedbackName: 'نام شما (اختیاری)', feedbackEmail: 'ایمیل شما (اختیاری) — تا بتوانیم جواب بدهیم',
-      feedbackType: 'نوع', feedbackTypeIdea: '💡 ایده / پیشنهاد', feedbackTypeBug: '🐛 گزارش اشکال', feedbackTypeQuestion: '❓ سؤال', feedbackTypeOther: '💬 دیگر',
-      feedbackMessage: 'بازخورد شما', feedbackMessagePh: 'دوست دارید چه چیزی به ما بگویید؟',
-      feedbackSend: 'فرستادن بازخورد', feedbackNote: 'این برنامه ایمیل شما را باز می‌کند — تا وقتی در ایمیل روی فرستادن نزنید چیزی فرستاده نمی‌شود. اینجا نیازی به حساب یا ورود نیست.',
-      feedbackSentTitle: 'برنامه ایمیل شما باید باز شده باشد ✓', feedbackSentBody: 'بازخورد شما خطاب به <strong>ramtinabolhosseiny@gmail.com</strong> است. در برنامه ایمیل روی <strong>فرستادن</strong> بزنید تا برسد. اگر برنامه ایمیل باز نشد، بازخوردتان را پایین کپی کنید و دستی ایمیل بزنید.',
-      feedbackCopy: 'کپی بازخورد', feedbackAgain: 'نوشتن یکی دیگر', feedbackCopied: 'کپی شد ✓ — آن را در یک ایمیل به ramtinabolhosseiny@gmail.com بچسبانید',
-      feedbackCopyFailed: 'کپی نشد — متن را در فرم بالا انتخاب و دستی کپی کنید.',
-      feedbackEmpty: 'لطفاً اول بازخوردتان را بنویسید.', feedbackToastOpened: 'در حال باز کردن برنامه ایمیل — آنجا روی فرستادن بزنید تا بازخوردتان برسد',
-      feedbackDirect: 'ترجیح می‌دهید مستقیم ایمیل بزنید؟ هر وقت خواستید به <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> بنویسید.',
+      ideas: 'ایده‌ها', ideasHeading: '💡 ایده‌ها', closeIdeas: 'بستن ایده‌ها', ideasAria: 'ایده‌ها — ایده بفرستید و رأی بدهید',
+      ideasIntro: 'ایده‌ای بفرستید، به ایده‌های دیگران رأی بدهید و به آن‌ها اضافه کنید. همه در سایت زنده همان فید را می‌بینند.',
+      ideasTitle: 'عنوان ایده', ideasTitlePh: 'برای ایده‌تان یک عنوان کوتاه بنویسید…',
+      ideasText: 'ایده شما', ideasTextPh: 'ایده‌تان را شرح بدهید…',
+      ideasPost: 'فرستادن ایده', ideasPostEmpty: 'اول یک عنوان و چند کلمه برای ایده‌تان بنویسید.',
+      ideasSortTop: 'برتر', ideasSortNew: 'جدید',
+      ideasEmpty: 'هنوز ایده‌ای نیست — اولین نفر باشید!',
+      ideasComments: '{n} نظر', ideasShowComments: 'نمایش نظرها', ideasHideComments: 'پنهان کردن نظرها',
+      ideasCommentPh: 'به این ایده اضافه کنید…', ideasAddComment: 'افزودن', ideasCommentEmpty: 'اول چیزی بنویسید.',
+      ideasPosted: 'ایده فرستاده شد ✓', ideasCommentPosted: 'نظر اضافه شد ✓',
+      ideasLoadFailed: 'ایده‌ها بارگیری نشدند — دوباره امتحان کنید.', ideasVoteFailed: 'رأی ثبت نشد — دوباره امتحان کنید.',
+      ideasScore: 'امتیاز: {n}',
       chooseMode: 'یک حالت انتخاب کنید', modesLabel: 'حالت‌ها', openMenu: 'باز کردن منو', closeMenu: 'بستن منو',
       libraryBtnTitle: 'کتابخانه را باز کنید — گفت‌وگوهای ذخیره‌شده', participants: 'شرکت‌کنندگان',
       speakToRoom: 'با اتاق صحبت کنید', stopListening: 'توقف گوش دادن', sendMsg: 'فرستادن پیام', stopMsg: 'توقف تولید',
@@ -2207,17 +2196,18 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       libraryIntro: 'Vos discussions enregistrées vivent ici et <strong>restent enregistrées</strong> dans ce navigateur — même après avoir fermé ou rechargé Table ronde. Enregistrer une discussion la <strong>télécharge aussi comme fichier</strong> sur cet appareil. Touchez <strong>Ouvrir</strong> pour reprendre une discussion, ou <strong>Supprimer</strong> pour la retirer définitivement.',
       saveCurrentChat: '💾 Enregistrer la discussion actuelle', newChatPlus: '＋ Nouvelle discussion',
       libraryPrivacy: 'Les discussions enregistrées sont stockées uniquement dans ce navigateur sur cet appareil, comme vos clés. Supprimer une discussion ici la retire du stockage immédiatement — pas d’annulation possible, c’est pourquoi le bouton de suppression demande d’abord une confirmation.',
-      feedback: 'Avis', feedbackHeading: '💬 Avis', closeFeedback: 'Fermer les avis', feedbackAria: 'Avis',
-      feedbackIntro: 'Dites-nous ce qui fonctionne, ce qui est cassé, ou ce que vous aimeriez voir ensuite. Quand vous touchez <strong>Envoyer l’avis</strong>, votre application e-mail s’ouvre avec votre message adressé à <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> — touchez simplement Envoyer là-bas pour le livrer.',
-      feedbackName: 'Votre nom (facultatif)', feedbackEmail: 'Votre e-mail (facultatif) — pour que nous puissions répondre',
-      feedbackType: 'Type', feedbackTypeIdea: '💡 Idée / suggestion', feedbackTypeBug: '🐛 Signaler un bug', feedbackTypeQuestion: '❓ Question', feedbackTypeOther: '💬 Autre',
-      feedbackMessage: 'Votre avis', feedbackMessagePh: 'Qu’aimeriez-vous nous dire ?',
-      feedbackSend: 'Envoyer l’avis', feedbackNote: 'Cela ouvre votre application e-mail — rien n’est envoyé tant que vous n’appuyez pas sur Envoyer dans votre e-mail. Aucun compte ni connexion nécessaire ici.',
-      feedbackSentTitle: 'Votre application e-mail devrait être ouverte ✓', feedbackSentBody: 'Votre avis est adressé à <strong>ramtinabolhosseiny@gmail.com</strong>. Appuyez sur <strong>Envoyer</strong> dans votre application e-mail pour le livrer. Si votre application e-mail ne s’est pas ouverte, copiez votre avis ci-dessous et envoyez-le manuellement.',
-      feedbackCopy: 'Copier l’avis', feedbackAgain: 'Écrire un autre avis', feedbackCopied: 'Copié ✓ — collez-le dans un e-mail à ramtinabolhosseiny@gmail.com',
-      feedbackCopyFailed: 'La copie n’a pas fonctionné — sélectionnez le texte dans le formulaire ci-dessus et copiez-le manuellement.',
-      feedbackEmpty: 'Veuillez d’abord écrire votre avis.', feedbackToastOpened: 'Ouverture de votre application e-mail — appuyez sur Envoyer là-bas pour livrer votre avis',
-      feedbackDirect: 'Vous préférez écrire directement ? Écrivez à <a href="mailto:ramtinabolhosseiny@gmail.com">ramtinabolhosseiny@gmail.com</a> à tout moment.',
+      ideas: 'Idées', ideasHeading: '💡 Idées', closeIdeas: 'Fermer les idées', ideasAria: 'Idées — partagez et votez pour des idées',
+      ideasIntro: 'Publiez une idée, votez pour celles des autres et ajoutez-y vos propres idées. Tout le monde sur le site voit le même fil.',
+      ideasTitle: 'Titre de l’idée', ideasTitlePh: 'Donnez un titre court à votre idée…',
+      ideasText: 'Votre idée', ideasTextPh: 'Décrivez votre idée…',
+      ideasPost: 'Publier l’idée', ideasPostEmpty: 'Donnez d’abord un titre et quelques mots à votre idée.',
+      ideasSortTop: 'Top', ideasSortNew: 'Nouveautés',
+      ideasEmpty: 'Aucune idée pour l’instant — soyez le premier à en publier une !',
+      ideasComments: '{n} commentaire{s}', ideasShowComments: 'Afficher les commentaires', ideasHideComments: 'Masquer les commentaires',
+      ideasCommentPh: 'Ajoutez quelque chose à cette idée…', ideasAddComment: 'Ajouter', ideasCommentEmpty: 'Écrivez d’abord quelque chose.',
+      ideasPosted: 'Idée publiée ✓', ideasCommentPosted: 'Commentaire ajouté ✓',
+      ideasLoadFailed: 'Impossible de charger les idées — réessayez.', ideasVoteFailed: 'Le vote n’a pas abouti — réessayez.',
+      ideasScore: 'Score : {n}',
       chooseMode: 'Choisir un mode', modesLabel: 'Modes', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
       libraryBtnTitle: 'Ouvrir votre Bibliothèque — discussions enregistrées', participants: 'Participants',
       speakToRoom: 'Parler à la salle', stopListening: 'Arrêter l’écoute', sendMsg: 'Envoyer le message', stopMsg: 'Arrêter la génération',
@@ -2373,12 +2363,11 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     btnNewChatLibrary: $('#btnNewChatLibrary'),
     libCountTop: $('#libCountTop'),
     libCountPanel: $('#libCountPanel'),
-    btnFeedback: $('#btnFeedback'),
-    feedbackDrawer: $('#feedbackDrawer'),
-    feedbackScrim: $('#feedbackScrim'),
-    btnCloseFeedback: $('#btnCloseFeedback'),
-    feedbackForm: $('#feedbackForm'),
-    feedbackSuccess: $('#feedbackSuccess'),
+    btnIdeas: $('#btnIdeas'),
+    ideasDrawer: $('#ideasDrawer'),
+    ideasScrim: $('#ideasScrim'),
+    btnCloseIdeas: $('#btnCloseIdeas'),
+    ideasForm: $('#ideasForm'),
   };
 
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -2694,97 +2683,160 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   function closeLibrary() {
     if (els.libraryDrawer) { els.libraryDrawer.classList.remove('open'); els.libraryDrawer.setAttribute('aria-hidden', 'true'); }
     if (els.libraryScrim) els.libraryScrim.hidden = true;
-    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.feedbackDrawer || !els.feedbackDrawer.classList.contains('open'))) document.body.style.overflow = '';
+    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
-  /* ---------------- Feedback — sent via the visitor's email app ----------------
-     Roundtable is a static page with no mail server, so feedback is
-     delivered the honest static way: the form builds a mailto: link
-     addressed to ramtinabolhosseiny@gmail.com and opens the visitor's
-     own email app with subject + body pre-filled. Nothing is sent
-     until the visitor presses Send in their email. A copy fallback
-     covers devices with no mail app configured. */
-  const FEEDBACK_EMAIL = 'ramtinabolhosseiny@gmail.com';
-  let lastFeedbackText = '';
-  function buildFeedbackMailto() {
-    const nameEl = document.getElementById('feedbackName');
-    const emailEl = document.getElementById('feedbackEmail');
-    const typeEl = document.getElementById('feedbackType');
-    const msgEl = document.getElementById('feedbackMessage');
-    const name = nameEl ? nameEl.value.trim() : '';
-    const email = emailEl ? emailEl.value.trim() : '';
-    const type = typeEl ? typeEl.value : 'Other';
-    const message = msgEl ? msgEl.value.trim() : '';
-    const subject = 'Roundtable feedback — ' + type + (name ? ' from ' + name : '');
-    const lines = [];
-    lines.push('Feedback for Roundtable');
-    lines.push('Type: ' + type);
-    if (name) lines.push('Name: ' + name);
-    if (email) lines.push('Email: ' + email);
-    lines.push('Mode: ' + settings.mode + ' · Language: ' + currentLang());
-    lines.push('Date: ' + new Date().toLocaleString(localeTag()));
-    lines.push('');
-    lines.push(message);
-    lines.push('');
-    lines.push('— Sent from the Roundtable feedback form');
-    const body = lines.join('\n');
-    lastFeedbackText = 'To: ' + FEEDBACK_EMAIL + '\nSubject: ' + subject + '\n\n' + body;
-    return { subject, body, message };
+  /* ---------------- Ideas feed — shared, Reddit-style ----------------
+     Replaces the old mailto Feedback. Ideas live on the server
+     (GET/POST /api/ideas) so every visitor sees the same feed.
+     Votes are per-browser: a random voter id is stored in
+     localStorage so one person can't vote twice from one browser. */
+  let ideasList = [];
+  let ideasSort = 'top';
+  function getVoterId() {
+    try {
+      let id = localStorage.getItem('roundtable-voter-id');
+      if (!id) {
+        id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('roundtable-voter-id', id);
+      }
+      return id;
+    } catch (e) { return 'v' + Math.random().toString(36).slice(2, 10); }
   }
-  function openFeedback() {
-    if (els.feedbackDrawer) { els.feedbackDrawer.classList.add('open'); els.feedbackDrawer.setAttribute('aria-hidden', 'false'); }
-    if (els.feedbackScrim) els.feedbackScrim.hidden = false;
-    document.body.style.overflow = 'hidden';
-    const msg = document.getElementById('feedbackMessage');
-    if (msg) setTimeout(() => { try { msg.focus({ preventScroll: true }); } catch (e) { msg.focus(); } }, 120);
+  function ideasAuthor() { return (settings.userName || 'Director').trim().slice(0, 60) || 'Director'; }
+  function fmtIdeaDate(ts) {
+    try { return new Date(ts).toLocaleString(localeTag(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
   }
-  function closeFeedback() {
-    if (els.feedbackDrawer) { els.feedbackDrawer.classList.remove('open'); els.feedbackDrawer.setAttribute('aria-hidden', 'true'); }
-    if (els.feedbackScrim) els.feedbackScrim.hidden = true;
-    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.libraryDrawer || !els.libraryDrawer.classList.contains('open'))) document.body.style.overflow = '';
-    // Reset for the next visit: if the success panel was showing,
-    // bring the empty form back so reopening Feedback starts fresh.
-    if (els.feedbackSuccess && !els.feedbackSuccess.hidden) {
-      setTimeout(() => {
-        if (els.feedbackSuccess) els.feedbackSuccess.hidden = true;
-        if (els.feedbackForm) {
-          els.feedbackForm.hidden = false;
-          const m = document.getElementById('feedbackMessage');
-          if (m) m.value = '';
-          const err = document.getElementById('feedbackError');
-          if (err) err.hidden = true;
-        }
-      }, 300);
+  async function loadIdeas() {
+    const status = document.getElementById('ideasStatus');
+    try {
+      const res = await fetch('/api/ideas?voterId=' + encodeURIComponent(getVoterId()) + '&sort=' + ideasSort, { cache: 'no-store' });
+      if (!res.ok) throw new Error('load failed');
+      const data = await res.json();
+      ideasList = Array.isArray(data.ideas) ? data.ideas : [];
+      if (status) status.textContent = '';
+    } catch (e) {
+      if (status) status.textContent = t('ideasLoadFailed');
+      ideasList = [];
     }
+    renderIdeas();
   }
-  function submitFeedback(e) {
+  function renderIdeas() {
+    const listEl = document.getElementById('ideasList');
+    const emptyEl = document.getElementById('ideasEmpty');
+    if (!listEl) return;
+    if (!ideasList.length) {
+      listEl.innerHTML = '';
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+    if (emptyEl) emptyEl.hidden = true;
+    listEl.innerHTML = ideasList.map((idea) => {
+      const comments = idea.comments || [];
+      const open = !!idea._commentsOpen;
+      return `<article class="idea-card" data-idea-id="${escapeHtml(idea.id)}">
+        <div class="idea-title">${escapeHtml(idea.title)}</div>
+        <div class="idea-text">${escapeHtml(idea.text)}</div>
+        <div class="idea-meta">${escapeHtml(idea.author)} · ${escapeHtml(fmtIdeaDate(idea.createdAt))}</div>
+        <div class="idea-votes">
+          <button type="button" class="vote-btn ${idea.myVote === 1 ? 'active-like' : ''}" data-vote="1" aria-pressed="${idea.myVote === 1}">👍 ${idea.likes}</button>
+          <button type="button" class="vote-btn ${idea.myVote === -1 ? 'active-dislike' : ''}" data-vote="-1" aria-pressed="${idea.myVote === -1}">👎 ${idea.dislikes}</button>
+          <span class="idea-score">${escapeHtml(tf('ideasScore', { n: idea.score }))}</span>
+        </div>
+        <button type="button" class="idea-comments-toggle" data-toggle-comments="1">${escapeHtml(tf('ideasComments', { n: comments.length, s: pluralS(comments.length) }))} · ${escapeHtml(t(open ? 'ideasHideComments' : 'ideasShowComments'))}</button>
+        <div class="idea-comments" ${open ? '' : 'hidden'}>
+          ${comments.map((c) => `<div class="idea-comment"><span class="idea-meta">${escapeHtml(c.author)} · ${escapeHtml(fmtIdeaDate(c.createdAt))}</span>${escapeHtml(c.text)}</div>`).join('')}
+          <div class="idea-comment-form">
+            <textarea data-comment-text rows="2" maxlength="1000" placeholder="${escapeHtml(t('ideasCommentPh'))}"></textarea>
+            <button type="button" class="btn btn-ghost" data-add-comment="1" style="align-self:flex-start; border:1px solid var(--border-strong)">${escapeHtml(t('ideasAddComment'))}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    listEl.querySelectorAll('.idea-card').forEach((card) => {
+      const id = card.dataset.ideaId;
+      card.querySelectorAll('[data-vote]').forEach((btn) => {
+        btn.addEventListener('click', () => voteIdea(id, Number(btn.dataset.vote)));
+      });
+      const toggle = card.querySelector('[data-toggle-comments]');
+      if (toggle) toggle.addEventListener('click', () => {
+        const idea = ideasList.find((i) => i.id === id);
+        if (idea) { idea._commentsOpen = !idea._commentsOpen; renderIdeas(); }
+      });
+      const addBtn = card.querySelector('[data-add-comment]');
+      if (addBtn) addBtn.addEventListener('click', () => {
+        const ta = card.querySelector('[data-comment-text]');
+        addComment(id, ta ? ta.value : '');
+      });
+    });
+  }
+  async function voteIdea(id, vote) {
+    try {
+      const res = await fetch('/api/ideas/' + encodeURIComponent(id) + '/vote', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vote, voterId: getVoterId() }),
+      });
+      if (!res.ok) throw new Error('vote failed');
+      const data = await res.json();
+      const idea = ideasList.find((i) => i.id === id);
+      if (idea) { idea.likes = data.likes; idea.dislikes = data.dislikes; idea.score = data.score; idea.myVote = data.myVote; }
+      renderIdeas();
+    } catch (e) { toast(t('ideasVoteFailed')); }
+  }
+  async function addComment(id, text) {
+    const clean = String(text || '').trim();
+    if (!clean) { toast(t('ideasCommentEmpty')); return; }
+    try {
+      const res = await fetch('/api/ideas/' + encodeURIComponent(id) + '/comments', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean, author: ideasAuthor() }),
+      });
+      if (!res.ok) throw new Error('comment failed');
+      const data = await res.json();
+      const idea = ideasList.find((i) => i.id === id);
+      if (idea) {
+        idea.comments = idea.comments || [];
+        idea.comments.push(data.comment);
+        idea._commentsOpen = true;
+      }
+      renderIdeas();
+      toast(t('ideasCommentPosted'));
+    } catch (e) { toast(t('ideasLoadFailed')); }
+  }
+  async function submitIdea(e) {
     if (e) e.preventDefault();
-    const msgEl = document.getElementById('feedbackMessage');
-    const errEl = document.getElementById('feedbackError');
-    const message = msgEl ? msgEl.value.trim() : '';
-    if (!message) {
-      if (errEl) { errEl.textContent = t('feedbackEmpty'); errEl.hidden = false; }
-      if (msgEl) msgEl.focus();
+    const titleEl = document.getElementById('ideaTitle');
+    const textEl = document.getElementById('ideaText');
+    const errEl = document.getElementById('ideasError');
+    const title = titleEl ? titleEl.value.trim() : '';
+    const text = textEl ? textEl.value.trim() : '';
+    if (!title || !text) {
+      if (errEl) { errEl.textContent = t('ideasPostEmpty'); errEl.hidden = false; }
       return;
     }
     if (errEl) errEl.hidden = true;
-    const built = buildFeedbackMailto();
-    const href = 'mailto:' + FEEDBACK_EMAIL + '?subject=' + encodeURIComponent(built.subject) + '&body=' + encodeURIComponent(built.body);
-    // Show the success panel first so it is waiting when the visitor
-    // comes back from their email app.
-    if (els.feedbackForm) els.feedbackForm.hidden = true;
-    if (els.feedbackSuccess) els.feedbackSuccess.hidden = false;
-    const copyStatus = document.getElementById('feedbackCopyStatus');
-    if (copyStatus) copyStatus.textContent = '';
-    toast(t('feedbackToastOpened'), 3400);
-    // Open the mailto via a temporary link click — this hands off to
-    // the visitor's email app without navigating the page itself.
-    const mailLink = document.createElement('a');
-    mailLink.href = href;
-    mailLink.style.display = 'none';
-    document.body.appendChild(mailLink);
-    mailLink.click();
-    mailLink.remove();
+    try {
+      const res = await fetch('/api/ideas', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, text, author: ideasAuthor() }),
+      });
+      if (!res.ok) throw new Error('post failed');
+      if (titleEl) titleEl.value = '';
+      if (textEl) textEl.value = '';
+      toast(t('ideasPosted'));
+      await loadIdeas();
+    } catch (err) { toast(t('ideasLoadFailed')); }
+  }
+  function openIdeas() {
+    if (els.ideasDrawer) { els.ideasDrawer.classList.add('open'); els.ideasDrawer.setAttribute('aria-hidden', 'false'); }
+    if (els.ideasScrim) els.ideasScrim.hidden = false;
+    document.body.style.overflow = 'hidden';
+    loadIdeas();
+  }
+  function closeIdeas() {
+    if (els.ideasDrawer) { els.ideasDrawer.classList.remove('open'); els.ideasDrawer.setAttribute('aria-hidden', 'true'); }
+    if (els.ideasScrim) els.ideasScrim.hidden = true;
+    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.libraryDrawer || !els.libraryDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
   function loadPersisted() {
@@ -4630,7 +4682,7 @@ ${langRule}`;
     els.settingsDrawer.classList.remove('open');
     els.settingsDrawer.setAttribute('aria-hidden', 'true');
     els.drawerScrim.hidden = true;
-    if ((!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.feedbackDrawer || !els.feedbackDrawer.classList.contains('open'))) document.body.style.overflow = '';
+    if ((!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
   /* ---------------- composer helpers ---------------- */
@@ -4705,34 +4757,17 @@ ${langRule}`;
       closeLibrary();
       startFreshChat();
     });
-    // Feedback: open from the expanded menu, close via X / scrim / Escape.
-    // Submit builds a mailto: to ramtinabolhosseiny@gmail.com.
-    if (els.btnFeedback) els.btnFeedback.addEventListener('click', openFeedback);
-    if (els.btnCloseFeedback) els.btnCloseFeedback.addEventListener('click', closeFeedback);
-    if (els.feedbackScrim) els.feedbackScrim.addEventListener('click', closeFeedback);
-    if (els.feedbackForm) els.feedbackForm.addEventListener('submit', submitFeedback);
-    const btnCopyFb = document.getElementById('btnCopyFeedback');
-    if (btnCopyFb) btnCopyFb.addEventListener('click', async () => {
-      const status = document.getElementById('feedbackCopyStatus');
-      const text = lastFeedbackText || (() => { const b = buildFeedbackMailto(); return lastFeedbackText; })();
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
-        else throw new Error('no clipboard');
-        if (status) status.textContent = t('feedbackCopied');
-      } catch (err) {
-        if (status) status.textContent = t('feedbackCopyFailed');
-      }
-    });
-    const btnFbAgain = document.getElementById('btnFeedbackAgain');
-    if (btnFbAgain) btnFbAgain.addEventListener('click', () => {
-      if (els.feedbackSuccess) els.feedbackSuccess.hidden = true;
-      if (els.feedbackForm) {
-        els.feedbackForm.hidden = false;
-        const m = document.getElementById('feedbackMessage');
-        if (m) { m.value = ''; m.focus(); }
-        const err = document.getElementById('feedbackError');
-        if (err) err.hidden = true;
-      }
+    // Ideas feed: open from the expanded menu, close via X / scrim / Escape.
+    if (els.btnIdeas) els.btnIdeas.addEventListener('click', openIdeas);
+    if (els.btnCloseIdeas) els.btnCloseIdeas.addEventListener('click', closeIdeas);
+    if (els.ideasScrim) els.ideasScrim.addEventListener('click', closeIdeas);
+    if (els.ideasForm) els.ideasForm.addEventListener('submit', submitIdea);
+    document.querySelectorAll('.ideas-sort-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ideasSort = btn.dataset.sort === 'new' ? 'new' : 'top';
+        document.querySelectorAll('.ideas-sort-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        loadIdeas();
+      });
     });
 
     // Slim sticky navbar: it stays pinned at the top and never hides.
@@ -4770,7 +4805,7 @@ ${langRule}`;
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (els.settingsDrawer.classList.contains('open')) closeSettings();
-      else if (els.feedbackDrawer && els.feedbackDrawer.classList.contains('open')) closeFeedback();
+      else if (els.ideasDrawer && els.ideasDrawer.classList.contains('open')) closeIdeas();
       else if (els.libraryDrawer && els.libraryDrawer.classList.contains('open')) closeLibrary();
       else if (navExpanded) setNavExpanded(false);
     });
@@ -4971,12 +5006,13 @@ ${langRule}`;
     if (els.btnSettings) { els.btnSettings.setAttribute('title', t('settings')); els.btnSettings.setAttribute('aria-label', t('settings')); }
     if (els.btnCloseSettings) els.btnCloseSettings.setAttribute('aria-label', t('closeSettings'));
     if (els.btnCloseLibrary) els.btnCloseLibrary.setAttribute('aria-label', t('closeLibrary'));
-    if (els.btnCloseFeedback) els.btnCloseFeedback.setAttribute('aria-label', t('closeFeedback'));
+    if (els.btnCloseIdeas) els.btnCloseIdeas.setAttribute('aria-label', t('closeIdeas'));
     if (els.btnLibrary) els.btnLibrary.setAttribute('title', t('libraryBtnTitle'));
-    if (els.btnFeedback) els.btnFeedback.setAttribute('title', t('feedback'));
+    if (els.btnIdeas) els.btnIdeas.setAttribute('title', t('ideas'));
     if (els.settingsDrawer) els.settingsDrawer.setAttribute('aria-label', t('settings'));
     if (els.libraryDrawer) els.libraryDrawer.setAttribute('aria-label', t('libraryAria'));
-    if (els.feedbackDrawer) els.feedbackDrawer.setAttribute('aria-label', t('feedbackAria'));
+    if (els.ideasDrawer) els.ideasDrawer.setAttribute('aria-label', t('ideasAria'));
+    if (els.ideasDrawer && els.ideasDrawer.classList.contains('open')) renderIdeas();
     if (els.seatChips) els.seatChips.setAttribute('aria-label', t('participants'));
     if (els.seatChipsPanel) els.seatChipsPanel.setAttribute('aria-label', t('participants'));
     if (els.btnMic && !listening) els.btnMic.setAttribute('aria-label', t('speakToRoom'));

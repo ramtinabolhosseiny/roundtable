@@ -11,8 +11,8 @@ modes, each with its own separate chat:
   websites (Wikipedia and Reddit are blocked and filtered out)
 
 Plus a Library of saved chats, English / فارسی / Français, Speak (browser
-text-to-speech), and a Feedback drawer that opens your email app addressed to
-the site owner.
+text-to-speech), and a shared Ideas feed where visitors post ideas, vote
+them up or down, and add comments.
 
 ## How it works — and where the keys live
 
@@ -55,7 +55,7 @@ roundtable-website/
 ├── .gitignore            Ignores .env and node_modules — never commit keys
 └── public/
     └── index.html        The whole Roundtable frontend (3 modes, Library,
-                          trilingual UI, Speak, avatars, feedback)
+                          trilingual UI, Speak, avatars, Ideas feed)
 ```
 
 ## Run it locally
@@ -155,5 +155,7 @@ better fit for long streamed answers.
 - The keys are secret, but the *site* is public: anyone with the link can
   ask the AIs questions on your quota. The built-in rate limit (120/min
   per IP) only slows abuse down.
-- Feedback is sent via the visitor's own email app (a `mailto:` link) —
-  there is no mail server in this project.
+- The Ideas feed is shared: ideas, votes and comments are stored on the
+  server (in memory, persisted to `data/ideas.json`, which is git-ignored)
+  so every visitor sees the same feed. Votes are keyed by a random id
+  stored in each visitor's browser — there are no accounts.
