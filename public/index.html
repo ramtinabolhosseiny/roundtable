@@ -1743,7 +1743,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             </div>
           </div>
           <section class="settings-group" id="settingsPrivacy">
-            <p class="privacy-note" data-i18n-html="privacyNote">Keys are saved in this browser on this device, so they&rsquo;re still here when you reopen the page. They are sent only to Google and Groq — nothing else leaves your machine. Anyone with access to this browser can read saved keys, so use this on a personal device; to remove a saved key, clear it above and it will be erased from storage too. Chats you save to the <strong>Library</strong> are also saved in this browser and stay there until you delete them from the Library. Chats you never save are not kept after a reload. Within one visit, each mode (Roundtable, Guide Me, Source Finder) keeps its own separate chat.</p>
+            <p class="privacy-note" data-i18n-html="privacyNote">Keys are saved in this browser on this device, so they&rsquo;re still here when you reopen the page. They are sent only to Google and Groq — nothing else leaves your machine. Anyone with access to this browser can read saved keys, so use this on a personal device; to remove a saved key, clear it above and it will be erased from storage too. Chats are autosaved in this browser, so they come back after a reload — start a New chat to clear one. Chats you save to the <strong>Library</strong> are also saved in this browser and stay there until you delete them from the Library; only an explicit save ever adds a chat to the Library. Each mode (Roundtable, Guide Me, Source Finder) keeps its own separate chat.</p>
             <p class="credit-note" data-i18n="creditNote" style="margin-top:var(--space-3)">Roundtable &mdash; built with Perplexity Computer.</p>
           </section>
         </div>
@@ -1993,9 +1993,12 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
      list for this session, so switching modes swaps the conversation
      you see — Roundtable messages never mix into Guide Me or Source
      Finder, and coming back to a mode brings its own chat back.
-     The working chats live in memory for the session; chats the user
-     saves to the Library (below) ARE kept in this browser and survive
-     a reload until the user deletes them from the Library. */
+     The working chats are autosaved in this browser, one per mode
+     (see persistMessages below), so a reload brings each mode's chat
+     back; New chat clears that mode's autosave. Chats the user saves
+     to the Library (below) are ALSO kept in this browser and survive
+     a reload until the user deletes them from the Library — the
+     Library is only ever touched by an explicit save. */
   let chats = { roundtable: [], guide: [], sources: [] };
   /* Library: saved chats that stay saved. Each entry:
      { id, title, mode, messages: [...], createdAt, updatedAt } */
@@ -2070,7 +2073,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       testVoicesLabel: 'Test the voices', testPplxVoice: 'Test Perplexity voice', testGemVoice: 'Test Gemini voice', testStop: '■ Stop test',
       testVoicesHelp: 'Hear each voice right now — no AI answer needed. Tap again while a test is playing to stop it. If a test stays silent, a message will pop up saying why.',
       voiceNote: 'The voices above are offered for your chosen language. Two distinct male voices are picked automatically when your browser offers them. Chrome works best for voices. A browser notification is sent when the AIs finish replying.',
-      privacyNote: 'Keys are saved in this browser on this device, so they’re still here when you reopen the page. They are sent only to Google and Groq — nothing else leaves your machine. Anyone with access to this browser can read saved keys, so use this on a personal device; to remove a saved key, clear it above and it will be erased from storage too. Chats you save to the <strong>Library</strong> are also saved in this browser and stay there until you delete them from the Library. Chats you never save are not kept after a reload. Within one visit, each mode (Roundtable, Guide Me, Source Finder) keeps its own separate chat.',
+      privacyNote: 'Keys are saved in this browser on this device, so they’re still here when you reopen the page. They are sent only to Google and Groq — nothing else leaves your machine. Anyone with access to this browser can read saved keys, so use this on a personal device; to remove a saved key, clear it above and it will be erased from storage too. Chats are autosaved in this browser, so they come back after a reload — start a New chat to clear one. Chats you save to the <strong>Library</strong> are also saved in this browser and stay there until you delete them from the Library; only an explicit save ever adds a chat to the Library. Each mode (Roundtable, Guide Me, Source Finder) keeps its own separate chat.',
       creditNote: 'Roundtable — built with Perplexity Computer.',
       libraryHeading: '📚 Library', libraryAria: 'Library — saved chats',
       libraryIntro: 'Your saved chats live here and <strong>stay saved</strong> in this browser — even after you close or reload Roundtable. Saving a chat also <strong>downloads it as a file</strong> to this device. Tap <strong>Open</strong> to pick a chat back up, or <strong>Delete</strong> to remove it for good.',
@@ -2234,7 +2237,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       testVoicesLabel: 'صداها را آزمایش کنید', testPplxVoice: 'آزمایش صدای پرپلکسیتی', testGemVoice: 'آزمایش صدای جمینی', testStop: '■ توقف آزمایش',
       testVoicesHelp: 'همین الان هر صدا را بشنوید — نیازی به جواب هوش مصنوعی نیست. وقتی آزمایشی در حال پخش است دوباره بزنید تا متوقف شود. اگر آزمایشی بی‌صدا ماند، پیامی ظاهر می‌شود و دلیل را می‌گوید.',
       voiceNote: 'صداهای بالا برای زبان انتخابی شما پیشنهاد می‌شوند. وقتی مرورگرتان پیشنهاد بدهد، دو صدای مرد متفاوت به‌طور خودکار انتخاب می‌شوند. کروم برای صداها بهترین کار می‌کند. وقتی هوش‌های مصنوعی جوابشان تمام شد، یک اعلان مرورگر فرستاده می‌شود.',
-      privacyNote: 'کلیدها در این مرورگر روی این دستگاه ذخیره می‌شوند، پس وقتی صفحه را دوباره باز کنید هنوز اینجا هستند. آن‌ها فقط به گوگل و گروک فرستاده می‌شوند — هیچ چیز دیگری از دستگاه شما خارج نمی‌شود. هر کسی که به این مرورگر دسترسی داشته باشد می‌تواند کلیدهای ذخیره‌شده را بخواند، پس از این روی یک دستگاه شخصی استفاده کنید؛ برای حذف یک کلید ذخیره‌شده، آن را در بالا پاک کنید تا از ذخیره‌سازی هم پاک شود. گفت‌وگوهایی که در <strong>کتابخانه</strong> ذخیره می‌کنید هم در این مرورگر ذخیره می‌شوند و می‌مانند تا وقتی خودتان از کتابخانه حذفشان کنید. گفت‌وگوهایی که هرگز ذخیره نمی‌کنید بعد از بارگذاری دوباره نگه داشته نمی‌شوند. در هر بازدید، هر حالت (میزگرد، راهنمای من، منبع‌یاب) گفت‌وگوی جداگانه خودش را دارد.',
+      privacyNote: 'کلیدها در این مرورگر روی این دستگاه ذخیره می‌شوند، پس وقتی صفحه را دوباره باز کنید هنوز اینجا هستند. آن‌ها فقط به گوگل و گروک فرستاده می‌شوند — هیچ چیز دیگری از دستگاه شما خارج نمی‌شود. هر کسی که به این مرورگر دسترسی داشته باشد می‌تواند کلیدهای ذخیره‌شده را بخواند، پس از این روی یک دستگاه شخصی استفاده کنید؛ برای حذف یک کلید ذخیره‌شده، آن را در بالا پاک کنید تا از ذخیره‌سازی هم پاک شود. گفت‌وگوها به‌طور خودکار در همین مرورگر ذخیره می‌شوند و بعد از بارگذاری دوباره صفحه برمی‌گردند؛ با «گفت‌وگوی جدید» می‌توانید یکی را پاک کنید. گفت‌وگوهایی که در <strong>کتابخانه</strong> ذخیره می‌کنید هم در این مرورگر ذخیره می‌شوند و می‌مانند تا وقتی خودتان از کتابخانه حذفشان کنید؛ فقط ذخیره‌ی صریح یک گفت‌وگو را به کتابخانه اضافه می‌کند. هر حالت (میزگرد، راهنمای من، منبع‌یاب) گفت‌وگوی جداگانه خودش را دارد.',
       creditNote: 'میزگرد — ساخته‌شده با Perplexity Computer.',
       libraryHeading: '📚 کتابخانه', libraryAria: 'کتابخانه — گفت‌وگوهای ذخیره‌شده',
       libraryIntro: 'گفت‌وگوهای ذخیره‌شده شما اینجا زندگی می‌کنند و در این مرورگر <strong>ذخیره می‌مانند</strong> — حتی بعد از بستن یا بارگذاری دوباره میزگرد. ذخیره کردن گفت‌وگو آن را <strong>به‌صورت فایل هم دانلود</strong> می‌کند. روی <strong>باز کردن</strong> بزنید تا گفت‌وگویی را ادامه دهید، یا روی <strong>حذف</strong> بزنید تا برای همیشه پاک شود.',
@@ -2398,7 +2401,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       testVoicesLabel: 'Tester les voix', testPplxVoice: 'Tester la voix Perplexity', testGemVoice: 'Tester la voix Gemini', testStop: '■ Arrêter le test',
       testVoicesHelp: 'Entendez chaque voix dès maintenant — pas besoin d’une réponse d’IA. Touchez à nouveau pendant un test pour l’arrêter. Si un test reste silencieux, un message expliquera pourquoi.',
       voiceNote: 'Les voix ci-dessus sont proposées pour la langue choisie. Deux voix masculines distinctes sont choisies automatiquement quand votre navigateur en propose. Chrome fonctionne le mieux pour les voix. Une notification du navigateur est envoyée quand les IA ont fini de répondre.',
-      privacyNote: 'Les clés sont enregistrées dans ce navigateur sur cet appareil, donc elles sont toujours là quand vous rouvrez la page. Elles ne sont envoyées qu’à Google et Groq — rien d’autre ne quitte votre machine. Toute personne ayant accès à ce navigateur peut lire les clés enregistrées, utilisez donc un appareil personnel ; pour supprimer une clé enregistrée, effacez-la ci-dessus et elle sera aussi effacée du stockage. Les discussions que vous enregistrez dans la <strong>Bibliothèque</strong> sont aussi enregistrées dans ce navigateur et y restent jusqu’à ce que vous les supprimiez de la Bibliothèque. Les discussions jamais enregistrées ne sont pas conservées après un rechargement. Lors d’une visite, chaque mode (Table ronde, Guide-moi, Chercheur de sources) garde sa propre discussion séparée.',
+      privacyNote: 'Les clés sont enregistrées dans ce navigateur sur cet appareil, donc elles sont toujours là quand vous rouvrez la page. Elles ne sont envoyées qu’à Google et Groq — rien d’autre ne quitte votre machine. Toute personne ayant accès à ce navigateur peut lire les clés enregistrées, utilisez donc un appareil personnel ; pour supprimer une clé enregistrée, effacez-la ci-dessus et elle sera aussi effacée du stockage. Les discussions sont enregistrées automatiquement dans ce navigateur, donc elles reviennent après un rechargement — « Nouvelle discussion » en efface une. Les discussions que vous enregistrez dans la <strong>Bibliothèque</strong> sont aussi enregistrées dans ce navigateur et y restent jusqu’à ce que vous les supprimiez de la Bibliothèque ; seule une sauvegarde explicite ajoute une discussion à la Bibliothèque. Chaque mode (Table ronde, Guide-moi, Chercheur de sources) garde sa propre discussion séparée.',
       creditNote: 'Table ronde — conçu avec Perplexity Computer.',
       libraryHeading: '📚 Bibliothèque', libraryAria: 'Bibliothèque — discussions enregistrées',
       libraryIntro: 'Vos discussions enregistrées vivent ici et <strong>restent enregistrées</strong> dans ce navigateur — même après avoir fermé ou rechargé Table ronde. Enregistrer une discussion la <strong>télécharge aussi comme fichier</strong> sur cet appareil. Touchez <strong>Ouvrir</strong> pour reprendre une discussion, ou <strong>Supprimer</strong> pour la retirer définitivement.',
@@ -2622,6 +2625,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     settings: 'roundtable-settings-v1',
     messages: 'roundtable-messages-v1',
     library: 'roundtable-library-v1',
+    autosave: 'roundtable-autosave-',
   };
 
   /* Storage health: actually verified, never assumed. persist* writes,
@@ -2669,13 +2673,58 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     }
   }
 
+  /* ---- Autosave: working chats come back after a reload ----
+     After every change to the current mode's chat (user message, AI
+     answer, retry, …) the cleaned messages are saved to localStorage
+     under roundtable-autosave-<mode>, one key per mode, so each mode
+     keeps its own chat and a reload or accidental close brings it
+     back. This is browser-only — no server storage, no new endpoint.
+     It NEVER touches the Library and NEVER downloads a file: the
+     Library is only ever written by an explicit Save chat / New chat.
+     The payload also remembers which Library entry this working chat
+     was saved as, so saving again after a reload updates that entry
+     instead of piling up a duplicate. */
+  function autosaveKey(mode) { return STORAGE_KEYS.autosave + mode; }
   function persistMessages() {
-    // Working chats are NOT auto-persisted — only chats the user saves
-    // to the Library are kept (see persistLibrary below). This just
-    // clears any conversation an older version left behind, so a
-    // reload still starts with fresh working chats, while Library
-    // chats stay saved until the user deletes them.
-    try { localStorage.removeItem(STORAGE_KEYS.messages); } catch (e) { /* storage blocked — nothing was saved anyway */ }
+    const cleaned = cleanMessagesForSave(messages);
+    const key = autosaveKey(settings.mode);
+    const payload = JSON.stringify({ v: 1, libraryId: getActiveLibraryId(), messages: cleaned });
+    try {
+      if (!cleaned.length) { localStorage.removeItem(key); return; }
+      localStorage.setItem(key, payload);
+    } catch (e) {
+      // Storage full (e.g. a big attachment's data URL) or blocked:
+      // retry with the attachment file data stripped — names, types
+      // and sizes are kept, so the chat still comes back.
+      try {
+        const slim = cleaned.map((m) => Object.assign({}, m, { attachments: (m.attachments || []).map((a) => ({ name: a.name, type: a.type, size: a.size, dataUrl: '' })) }));
+        localStorage.setItem(key, JSON.stringify({ v: 1, libraryId: getActiveLibraryId(), messages: slim }));
+      } catch (e2) { /* storage blocked — the chat stays in memory for this visit */ }
+    }
+  }
+  function clearAutosave(mode) {
+    try { localStorage.removeItem(autosaveKey(mode)); } catch (e) { /* storage blocked — nothing was saved anyway */ }
+  }
+  function loadAutosave(mode) {
+    try {
+      const raw = localStorage.getItem(autosaveKey(mode));
+      if (!raw) return { messages: [], libraryId: null };
+      const parsed = JSON.parse(raw);
+      // Accept the current { v, libraryId, messages } shape and a
+      // plain message array, just in case.
+      const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.messages) ? parsed.messages : null);
+      if (!list) return { messages: [], libraryId: null };
+      const libraryId = parsed && typeof parsed.libraryId === 'string' ? parsed.libraryId : null;
+      const msgs = list
+        .filter((m) => m && typeof m.seat === 'string' && ((typeof m.text === 'string' && m.text.trim()) || (Array.isArray(m.attachments) && m.attachments.length)) && !m.pending)
+        .map((m) => ({
+          id: m.id || uid(), seat: m.seat, name: m.name || '', text: String(m.text || ''),
+          attachments: (m.attachments || []).map((a) => ({ name: a.name, type: a.type, size: a.size, dataUrl: a.dataUrl || '' })),
+          ts: m.ts || now(), mode: m.mode || mode, error: !!m.error, stopped: !!m.stopped,
+          aiText: m.aiText ? String(m.aiText) : undefined,
+        }));
+      return { messages: msgs, libraryId };
+    } catch (e) { return { messages: [], libraryId: null }; }
   }
 
   /* ---------------- Library: chats that stay saved ---------------- */
@@ -2725,7 +2774,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   function cleanMessagesForSave(msgs) {
     return msgs
       .filter((m) => m && ((m.text && String(m.text).trim()) || (m.attachments && m.attachments.length)) && !m.pending)
-      .map((m) => ({ id: m.id || uid(), seat: m.seat, name: m.name || '', text: String(m.text || ''), attachments: (m.attachments || []).map((a) => ({ name: a.name, type: a.type, size: a.size, dataUrl: a.dataUrl || '' })), ts: m.ts || now(), mode: m.mode || settings.mode, error: !!m.error, stopped: !!m.stopped }));
+      .map((m) => ({ id: m.id || uid(), seat: m.seat, name: m.name || '', text: String(m.text || ''), attachments: (m.attachments || []).map((a) => ({ name: a.name, type: a.type, size: a.size, dataUrl: a.dataUrl || '' })), ts: m.ts || now(), mode: m.mode || settings.mode, error: !!m.error, stopped: !!m.stopped, aiText: m.aiText ? String(m.aiText) : undefined }));
   }
 
   /* ---- Save-as-file: every explicit save also downloads a copy ----
@@ -2886,6 +2935,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     messages = chats[mode];
     setActiveLibraryId(entry.id);
     persistSettings();
+    persistMessages(); // autosave the opened chat, so a reload brings it back too
     renderAll();
     renderModeUI();
     renderLibrary();
@@ -3588,12 +3638,19 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     } catch (e) { /* corrupted or blocked storage — start from defaults */ }
     if (!I18N[settings.language]) settings.language = 'en';
     if (!chats[settings.mode]) settings.mode = 'roundtable';
-    // Working chats still start empty on every visit — but Library
-    // chats DO stay saved: load them now so they are waiting in the
-    // Library, ready to open. Also delete any unsaved conversation an
-    // older version left behind.
+    // Restore each mode's autosaved chat, so a reload brings the
+    // conversation back; a mode with no autosave starts empty and
+    // shows the welcome screen. Library chats DO stay saved too:
+    // load them now so they are waiting in the Library, ready to
+    // open. Also delete any conversation an older version left
+    // behind under the old shared key.
     chats = { roundtable: [], guide: [], sources: [] };
     activeLibraryIds = { roundtable: null, guide: null, sources: null };
+    for (const mode of Object.keys(chats)) {
+      const saved = loadAutosave(mode);
+      chats[mode] = saved.messages;
+      activeLibraryIds[mode] = saved.libraryId;
+    }
     messages = chats[settings.mode];
     loadLibrary();
     try { localStorage.removeItem(STORAGE_KEYS.messages); } catch (e) { /* storage blocked — nothing to clear */ }
@@ -5205,6 +5262,7 @@ ${langRule}`;
     chats[settings.mode] = [];
     messages = chats[settings.mode];
     setActiveLibraryId(null);
+    clearAutosave(settings.mode); // New chat clears this mode's autosave
     persistMessages();
     renderAll();
     renderLibrary();
