@@ -75,11 +75,331 @@ function rateLimit(req, res, next) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Storage — Postgres when DATABASE_URL is set, files otherwise       */
+/*                                                                     */
+/* On Render's free plan the server filesystem is ephemeral, so a     */
+/* redeploy wipes data/*.json — accounts (and their sessions) and     */
+/* ideas disappear. With DATABASE_URL set (e.g. a Render Postgres    */
+/* database), accounts, sessions and ideas live in Postgres instead   */
+/* and survive deploys and restarts. Without DATABASE_URL the old     */
+/* file behaviour is kept exactly as before, so local development     */
+/* still works with no database at all.                                */
+/*                                                                     */
+/* ADMIN_EMAILS is a comma-separated list of emails (lowercased).     */
+/* Any user whose email is in that list is an admin: is_admin is     */
+/* set when they sign up and synced on log in / me, so an existing    */
+/* account becomes an admin as soon as the env var is added.          */
+/*                                                                     */
+/* If DATABASE_URL is set but Postgres cannot be reached at startup, */
+/* the server logs the error and exits non-zero — it never silently   */
+/* falls back to files, because that fallback is exactly how          */
+/* accounts would get lost again.                                      */
+/* ------------------------------------------------------------------ */
+const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
+const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+);
+function isAdminEmail(email) {
+  return ADMIN_EMAILS.has(String(email || '').trim().toLowerCase());
+}
+
+let pool = null;
+if (DATABASE_URL) {
+  const { Pool } = require('pg');
+  // Render Postgres requires TLS; a local Postgres usually does not.
+  // TLS is used when explicitly asked for, or when the host looks
+  // like a Render database. The connection string itself is never
+  // logged.
+  let ssl = false;
+  if (process.env.DATABASE_SSL === 'true' || process.env.PGSSLMODE === 'require') {
+    ssl = { rejectUnauthorized: false };
+  } else if (process.env.DATABASE_SSL !== 'false' && process.env.PGSSLMODE !== 'disable') {
+    try {
+      const dbUrl = new URL(DATABASE_URL);
+      if (dbUrl.searchParams.get('sslmode') === 'require' || dbUrl.hostname.endsWith('render.com')) {
+        ssl = { rejectUnauthorized: false };
+      }
+    } catch (e) { /* leave TLS off for an unparseable URL — connect will fail loudly */ }
+  }
+  pool = new Pool({
+    connectionString: DATABASE_URL,
+    ssl,
+    max: 5,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+  });
+}
+const useDb = !!pool;
+
+async function initDb() {
+  if (!pool) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      profile_picture TEXT DEFAULT '',
+      is_admin BOOLEAN DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      expires_at TIMESTAMPTZ NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS ideas (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      text TEXT NOT NULL,
+      author TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE TABLE IF NOT EXISTS idea_votes (
+      idea_id TEXT NOT NULL,
+      voter_id TEXT NOT NULL,
+      vote INT NOT NULL,
+      PRIMARY KEY (idea_id, voter_id)
+    );
+    CREATE TABLE IF NOT EXISTS idea_comments (
+      id TEXT PRIMARY KEY,
+      idea_id TEXT NOT NULL,
+      author TEXT NOT NULL,
+      text TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `);
+}
+
+// The one place that makes sure the tables exist. Startup (below)
+// awaits it and exits if it fails; serverless use (api/index.js)
+// awaits it on the first request that needs the database instead.
+let dbReady = null;
+function ensureDb() {
+  if (!pool) return Promise.resolve();
+  if (!dbReady) {
+    dbReady = initDb().catch((err) => { dbReady = null; throw err; });
+  }
+  return dbReady;
+}
+
+// Express 4 does not catch rejected promises from async handlers,
+// so every async route is wrapped in this and failures reach the
+// error handler at the bottom instead of hanging the request.
+function asyncHandler(fn) {
+  return (req, res, next) => { Promise.resolve(fn(req, res, next)).catch(next); };
+}
+
+/* ---- Users ---- */
+function rowToUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    passwordHash: row.password_hash,
+    profilePicture: row.profile_picture || '',
+    isAdmin: !!row.is_admin,
+    createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+  };
+}
+async function findUserByEmail(email) {
+  if (useDb) {
+    const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    return rowToUser(rows[0]);
+  }
+  return users.find((u) => u.email === email) || null;
+}
+async function findUserById(id) {
+  if (useDb) {
+    const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [id]);
+    return rowToUser(rows[0]);
+  }
+  return users.find((u) => u.id === id) || null;
+}
+async function createUser(user) {
+  if (useDb) {
+    await pool.query(
+      'INSERT INTO users (id, email, name, password_hash, profile_picture, is_admin, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+      [user.id, user.email, user.name, user.passwordHash, user.profilePicture || '', !!user.isAdmin, new Date(user.createdAt)],
+    );
+    return user;
+  }
+  users.push(user);
+  // Awaited on purpose: the reply must only go out once the account
+  // is actually on disk, or a restart in the next second could lose it.
+  await saveUsers();
+  return user;
+}
+async function updateUser(user) {
+  if (useDb) {
+    await pool.query(
+      'UPDATE users SET name = $2, profile_picture = $3, is_admin = $4 WHERE id = $1',
+      [user.id, user.name, user.profilePicture || '', !!user.isAdmin],
+    );
+    return user;
+  }
+  await saveUsers();
+  return user;
+}
+// Promote an account whose email is on the admin list, and keep the
+// flag stored, so it survives the next login too.
+async function syncAdmin(user) {
+  if (!user) return user;
+  if (isAdminEmail(user.email) && !user.isAdmin) {
+    user.isAdmin = true;
+    await updateUser(user);
+  }
+  return user;
+}
+
+/* ---- Sessions (also in Postgres when DATABASE_URL is set, so a   */
+/* restart no longer logs everyone out) ---- */
+async function createSession(userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  if (useDb) {
+    await pool.query(
+      'INSERT INTO sessions (token, user_id, expires_at) VALUES ($1, $2, $3)',
+      [token, userId, new Date(Date.now() + SESSION_TTL_MS)],
+    );
+    return token;
+  }
+  return newSession(userId);
+}
+async function userForTokenAsync(token) {
+  if (typeof token !== 'string' || !token) return null;
+  if (useDb) {
+    const { rows } = await pool.query(
+      'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = $1 AND s.expires_at > now()',
+      [token],
+    );
+    return rowToUser(rows[0]);
+  }
+  return userForToken(token);
+}
+async function deleteSession(token) {
+  if (!token) return;
+  if (useDb) {
+    await pool.query('DELETE FROM sessions WHERE token = $1', [token]);
+    return;
+  }
+  sessions.delete(token);
+}
+
+/* ---- Ideas ---- */
+async function listIdeas() {
+  if (!useDb) return ideas;
+  const { rows: ideaRows } = await pool.query('SELECT * FROM ideas');
+  const { rows: voteRows } = await pool.query('SELECT * FROM idea_votes');
+  const { rows: commentRows } = await pool.query('SELECT * FROM idea_comments ORDER BY created_at ASC');
+  const votesByIdea = {};
+  for (const v of voteRows) {
+    (votesByIdea[v.idea_id] = votesByIdea[v.idea_id] || {})[v.voter_id] = v.vote;
+  }
+  const commentsByIdea = {};
+  for (const c of commentRows) {
+    (commentsByIdea[c.idea_id] = commentsByIdea[c.idea_id] || []).push({
+      id: c.id, author: c.author, text: c.text, createdAt: new Date(c.created_at).getTime(),
+    });
+  }
+  return ideaRows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    text: r.text,
+    author: r.author,
+    createdAt: new Date(r.created_at).getTime(),
+    votes: votesByIdea[r.id] || {},
+    comments: commentsByIdea[r.id] || [],
+  }));
+}
+async function getIdea(id) {
+  if (!useDb) return ideas.find((i) => i.id === id) || null;
+  const all = await listIdeas();
+  return all.find((i) => i.id === id) || null;
+}
+async function deleteIdea(id) {
+  if (!useDb) {
+    const ix = ideas.findIndex((i) => i.id === id);
+    if (ix >= 0) ideas.splice(ix, 1);
+    await saveIdeas();
+    return;
+  }
+  await pool.query('DELETE FROM idea_votes WHERE idea_id = $1', [id]);
+  await pool.query('DELETE FROM idea_comments WHERE idea_id = $1', [id]);
+  await pool.query('DELETE FROM ideas WHERE id = $1', [id]);
+}
+async function insertIdea(idea) {
+  if (!useDb) {
+    ideas.push(idea);
+    while (ideas.length > IDEAS_MAX) {
+      // Drop the lowest-scored, oldest idea first.
+      let worst = 0;
+      for (let i = 1; i < ideas.length; i += 1) {
+        if (ideaScore(ideas[i]) < ideaScore(ideas[worst])
+          || (ideaScore(ideas[i]) === ideaScore(ideas[worst]) && ideas[i].createdAt < ideas[worst].createdAt)) {
+          worst = i;
+        }
+      }
+      ideas.splice(worst, 1);
+    }
+    await saveIdeas();
+    return idea;
+  }
+  await pool.query(
+    'INSERT INTO ideas (id, title, text, author, created_at) VALUES ($1, $2, $3, $4, $5)',
+    [idea.id, idea.title, idea.text, idea.author, new Date(idea.createdAt)],
+  );
+  const all = await listIdeas();
+  while (all.length > IDEAS_MAX) {
+    let worst = 0;
+    for (let i = 1; i < all.length; i += 1) {
+      if (ideaScore(all[i]) < ideaScore(all[worst])
+        || (ideaScore(all[i]) === ideaScore(all[worst]) && all[i].createdAt < all[worst].createdAt)) {
+        worst = i;
+      }
+    }
+    await deleteIdea(all[worst].id);
+    all.splice(worst, 1);
+  }
+  return idea;
+}
+async function setVote(ideaId, voterId, vote) {
+  // vote is 1 / -1 to store, or 0 to remove the vote.
+  if (!useDb) return;
+  if (vote === 0) {
+    await pool.query('DELETE FROM idea_votes WHERE idea_id = $1 AND voter_id = $2', [ideaId, voterId]);
+  } else {
+    await pool.query(
+      'INSERT INTO idea_votes (idea_id, voter_id, vote) VALUES ($1, $2, $3) ON CONFLICT (idea_id, voter_id) DO UPDATE SET vote = EXCLUDED.vote',
+      [ideaId, voterId, vote],
+    );
+  }
+}
+async function insertComment(ideaId, comment) {
+  if (!useDb) {
+    const idea = ideas.find((i) => i.id === ideaId);
+    if (idea) {
+      idea.comments = idea.comments || [];
+      idea.comments.push(comment);
+      await saveIdeas();
+    }
+    return comment;
+  }
+  await pool.query(
+    'INSERT INTO idea_comments (id, idea_id, author, text, created_at) VALUES ($1, $2, $3, $4, $5)',
+    [comment.id, ideaId, comment.author, comment.text, new Date(comment.createdAt)],
+  );
+  return comment;
+}
+
+/* ------------------------------------------------------------------ */
 /* Ideas feed — a shared, Reddit-style board that replaces the old   */
 /* mailto Feedback. Ideas live on the server so every visitor sees   */
-/* the same feed. Stored in memory and persisted to data/ideas.json  */
-/* (the data/ folder is git-ignored — ideas are user content, not    */
-/* code). Request bodies are never logged.                            */
+/* the same feed. Stored in Postgres when DATABASE_URL is set, else   */
+/* in memory and persisted to data/ideas.json (the data/ folder is   */
+/* git-ignored — ideas are user content, not code). Request bodies    */
+/* are never logged.                                                  */
 /* ------------------------------------------------------------------ */
 const IDEAS_FILE = path.join(__dirname, 'data', 'ideas.json');
 const IDEAS_MAX = 200;
@@ -141,15 +461,17 @@ function newIdeaId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
-app.get('/api/ideas', rateLimit, (req, res) => {
+app.get('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
   const voterId = typeof req.query.voterId === 'string' ? req.query.voterId.slice(0, 100) : '';
   const sort = req.query.sort === 'new' ? 'new' : 'top';
-  const list = ideas.map((i) => publicIdea(i, voterId));
+  const list = (await listIdeas()).map((i) => publicIdea(i, voterId));
   list.sort((a, b) => (sort === 'new' ? b.createdAt - a.createdAt : (b.score - a.score) || (b.createdAt - a.createdAt)));
   return res.json({ ideas: list });
-});
+}));
 
-app.post('/api/ideas', rateLimit, (req, res) => {
+app.post('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
   if (!isObject(req.body)) {
     return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
   }
@@ -160,24 +482,13 @@ app.post('/api/ideas', rateLimit, (req, res) => {
     return res.status(400).json({ error: { message: 'An idea needs a title (1–120 chars) and text (1–2000 chars).', code: 'bad_request' } });
   }
   const idea = { id: newIdeaId(), title, text, author, createdAt: Date.now(), votes: {}, comments: [] };
-  ideas.push(idea);
-  while (ideas.length > IDEAS_MAX) {
-    // Drop the lowest-scored, oldest idea first.
-    let worst = 0;
-    for (let i = 1; i < ideas.length; i += 1) {
-      if (ideaScore(ideas[i]) < ideaScore(ideas[worst])
-        || (ideaScore(ideas[i]) === ideaScore(ideas[worst]) && ideas[i].createdAt < ideas[worst].createdAt)) {
-        worst = i;
-      }
-    }
-    ideas.splice(worst, 1);
-  }
-  saveIdeas();
+  await insertIdea(idea);
   return res.status(201).json({ idea: publicIdea(idea, '') });
-});
+}));
 
-app.post('/api/ideas/:id/vote', rateLimit, (req, res) => {
-  const idea = ideas.find((i) => i.id === req.params.id);
+app.post('/api/ideas/:id/vote', rateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
+  const idea = await getIdea(req.params.id);
   if (!idea) {
     return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
   }
@@ -189,17 +500,25 @@ app.post('/api/ideas/:id/vote', rateLimit, (req, res) => {
   if (!voterId || (vote !== 1 && vote !== -1 && vote !== 0)) {
     return res.status(400).json({ error: { message: 'Vote must be 1, -1 or 0, with a voter id.', code: 'bad_request' } });
   }
-  idea.votes = idea.votes || {};
   // Voting the same way again removes the vote; the opposite switches it.
-  if (vote === 0 || idea.votes[voterId] === vote) delete idea.votes[voterId];
-  else idea.votes[voterId] = vote;
-  saveIdeas();
-  const { likes, dislikes } = ideaCounts(idea);
-  return res.json({ id: idea.id, likes, dislikes, score: likes - dislikes, myVote: idea.votes[voterId] || 0 });
-});
+  const current = (idea.votes || {})[voterId] || 0;
+  const next = (vote === 0 || current === vote) ? 0 : vote;
+  if (useDb) {
+    await setVote(idea.id, voterId, next);
+  } else {
+    idea.votes = idea.votes || {};
+    if (next === 0) delete idea.votes[voterId];
+    else idea.votes[voterId] = next;
+    await saveIdeas();
+  }
+  const updated = await getIdea(idea.id);
+  const { likes, dislikes } = ideaCounts(updated);
+  return res.json({ id: updated.id, likes, dislikes, score: likes - dislikes, myVote: (updated.votes || {})[voterId] || 0 });
+}));
 
-app.post('/api/ideas/:id/comments', rateLimit, (req, res) => {
-  const idea = ideas.find((i) => i.id === req.params.id);
+app.post('/api/ideas/:id/comments', rateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
+  const idea = await getIdea(req.params.id);
   if (!idea) {
     return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
   }
@@ -212,27 +531,26 @@ app.post('/api/ideas/:id/comments', rateLimit, (req, res) => {
     return res.status(400).json({ error: { message: 'A comment needs text (1–1000 chars).', code: 'bad_request' } });
   }
   const comment = { id: newIdeaId(), author, text, createdAt: Date.now() };
-  idea.comments = idea.comments || [];
-  idea.comments.push(comment);
-  saveIdeas();
+  await insertComment(idea.id, comment);
   return res.status(201).json({ comment });
-});
+}));
 
 /* ------------------------------------------------------------------ */
 /* Accounts — email + password sign up / log in                       */
 /*                                                                     */
 /* Users live on the server so a name and profile picture follow a    */
-/* person across devices. Stored in memory and persisted to           */
-/* data/users.json (same pattern as ideas; data/ is git-ignored).     */
-/* Passwords are hashed with Node's built-in scrypt (random salt     */
-/* per user) and are NEVER stored, logged, or returned. Sessions are  */
-/* random tokens stored server-side, valid 30 days. Guests can still  */
-/* use the whole site without an account — login is optional.         */
+/* person across devices. Stored in Postgres when DATABASE_URL is     */
+/* set — accounts and sessions then survive deploys and restarts —    */
+/* otherwise in memory and persisted to data/users.json (same         */
+/* pattern as ideas; data/ is git-ignored). Passwords are hashed     */
+/* with Node's built-in scrypt (random salt per user) and are NEVER   */
+/* stored, logged, or returned. Sessions are random tokens stored     */
+/* server-side, valid 30 days. Guests can still use the whole site    */
+/* without an account — login is optional.                            */
 /*                                                                     */
-/* NOTE: on Render's free plan the server filesystem is ephemeral —   */
-/* data/users.json can be lost on a redeploy or instance restart,     */
-/* which would delete accounts. A real database is needed before      */
-/* accounts can be promised as permanent.                             */
+/* Admins: any account whose email is in ADMIN_EMAILS (comma-         */
+/* separated env var) has isAdmin true — set at sign up and synced    */
+/* on log in / me. The frontend shows an "Admin" badge for them.      */
 /* ------------------------------------------------------------------ */
 const USERS_FILE = path.join(__dirname, 'data', 'users.json');
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -277,7 +595,7 @@ function bearerToken(req) {
   return '';
 }
 function publicUser(u) {
-  return { id: u.id, email: u.email, name: u.name, profilePicture: u.profilePicture || '', createdAt: u.createdAt };
+  return { id: u.id, email: u.email, name: u.name, profilePicture: u.profilePicture || '', isAdmin: !!u.isAdmin, createdAt: u.createdAt };
 }
 
 // scrypt with a random salt per user: "scrypt:<saltHex>:<hashHex>".
@@ -327,7 +645,8 @@ function authRateLimit(req, res, next) {
   next();
 }
 
-app.post('/api/auth/signup', authRateLimit, (req, res) => {
+app.post('/api/auth/signup', authRateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
   if (!isObject(req.body)) {
     return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
   }
@@ -343,51 +662,57 @@ app.post('/api/auth/signup', authRateLimit, (req, res) => {
   if (!name || name.length > 60) {
     return res.status(400).json({ error: { message: 'Name must be 1–60 characters.', code: 'bad_name' } });
   }
-  if (users.some((u) => u.email === email)) {
+  if (await findUserByEmail(email)) {
     return res.status(409).json({ error: { message: 'An account with that email already exists — try logging in.', code: 'email_taken' } });
   }
-  const user = { id: newUserId(), email, name, passwordHash: hashPassword(password), profilePicture: '', createdAt: Date.now() };
-  users.push(user);
-  saveUsers();
-  const token = newSession(user.id);
+  const user = { id: newUserId(), email, name, passwordHash: hashPassword(password), profilePicture: '', isAdmin: isAdminEmail(email), createdAt: Date.now() };
+  await createUser(user);
+  const token = await createSession(user.id);
   return res.status(201).json({ token, user: publicUser(user) });
-});
+}));
 
-app.post('/api/auth/login', authRateLimit, (req, res) => {
+app.post('/api/auth/login', authRateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
   if (!isObject(req.body)) {
     return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
   }
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = typeof req.body.password === 'string' ? req.body.password : '';
-  const user = users.find((u) => u.email === email);
+  const user = await findUserByEmail(email);
   // Generic message on purpose — never say whether the email or the
   // password was the wrong one.
   if (!user || !checkPassword(password, user.passwordHash)) {
     return res.status(401).json({ error: { message: 'Wrong email or password — try again.', code: 'bad_login' } });
   }
-  const token = newSession(user.id);
+  await syncAdmin(user);
+  const token = await createSession(user.id);
   return res.json({ token, user: publicUser(user) });
-});
+}));
 
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout', asyncHandler(async (req, res) => {
+  await ensureDb();
   const token = bearerToken(req) || (isObject(req.body) && typeof req.body.token === 'string' ? req.body.token : '');
-  if (token) sessions.delete(token);
+  if (token) await deleteSession(token);
   return res.json({ ok: true });
-});
+}));
 
-app.get('/api/auth/me', (req, res) => {
-  const user = userForToken(bearerToken(req));
+app.get('/api/auth/me', asyncHandler(async (req, res) => {
+  await ensureDb();
+  const user = await userForTokenAsync(bearerToken(req));
   if (!user) {
     return res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
   }
+  await syncAdmin(user);
   return res.json({ user: publicUser(user) });
-});
+}));
 
-app.post('/api/auth/profile', (req, res) => {
-  const user = userForToken(bearerToken(req));
+app.post('/api/auth/profile', asyncHandler(async (req, res) => {
+  await ensureDb();
+  const user = await userForTokenAsync(bearerToken(req));
   if (!user) {
     return res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
   }
+  await syncAdmin(user);
   if (!isObject(req.body)) {
     return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
   }
@@ -405,9 +730,9 @@ app.post('/api/auth/profile', (req, res) => {
     }
     user.profilePicture = pic === '' ? '' : pic;
   }
-  saveUsers();
+  await updateUser(user);
   return res.json({ user: publicUser(user) });
-});
+}));
 
 /* ------------------------------------------------------------------ */
 /* Status / health                                                     */
@@ -631,12 +956,30 @@ app.use((err, req, res, next) => {
 module.exports = app;
 
 if (require.main === module) {
-  app.listen(PORT, HOST, () => {
-    // eslint-disable-next-line no-console
-    console.log(`Roundtable running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-    // eslint-disable-next-line no-console
-    console.log(`Gemini key: ${GEMINI_API_KEY ? 'configured' : 'MISSING — set GEMINI_API_KEY'}`);
-    // eslint-disable-next-line no-console
-    console.log(`Groq key:   ${GROQ_API_KEY ? 'configured' : 'MISSING — set GROQ_API_KEY'}`);
-  });
+  (async () => {
+    if (pool) {
+      try {
+        await ensureDb();
+        // eslint-disable-next-line no-console
+        console.log('Database: Postgres connected, tables ready — accounts and ideas will survive deploys.');
+      } catch (err) {
+        // Never silently fall back to files here: that is exactly how
+        // accounts would get lost again after a deploy.
+        // eslint-disable-next-line no-console
+        console.error('Database unavailable — cannot start with DATABASE_URL set:', err && err.message ? err.message : err);
+        process.exit(1);
+      }
+    } else {
+      // eslint-disable-next-line no-console
+      console.log('Database: no DATABASE_URL — using local files (data/*.json). Accounts and ideas will NOT survive a redeploy.');
+    }
+    app.listen(PORT, HOST, () => {
+      // eslint-disable-next-line no-console
+      console.log(`Roundtable running at http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+      // eslint-disable-next-line no-console
+      console.log(`Gemini key: ${GEMINI_API_KEY ? 'configured' : 'MISSING — set GEMINI_API_KEY'}`);
+      // eslint-disable-next-line no-console
+      console.log(`Groq key:   ${GROQ_API_KEY ? 'configured' : 'MISSING — set GROQ_API_KEY'}`);
+    });
+  })();
 }
