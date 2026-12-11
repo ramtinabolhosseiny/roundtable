@@ -1564,6 +1564,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             </button>
           </div>
           <div class="mode-bar-actions">
+        <button type="button" class="btn btn-icon btn-ghost" id="btnModeIdeas" data-testid="button-mode-ideas" data-i18n-aria="ideas" aria-label="Ideas" title="Ideas">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+        </button>
         <button class="btn btn-icon btn-ghost" id="btnSaveChat" data-testid="button-save-chat" title="Save the current chat to your Library and download it as a file">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
          
@@ -1669,10 +1672,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       <button type="button" class="tab is-active" data-tab="chats" aria-current="page">
         <span class="tab-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
         <span data-i18n="tabChats">Chats</span>
-      </button>
-      <button type="button" class="tab" data-tab="ideas">
-        <span class="tab-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></span>
-        <span data-i18n="ideas">Ideas</span>
       </button>
       <button type="button" class="tab" data-tab="library">
         <span class="tab-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
@@ -3100,7 +3099,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) && (!els.accountDrawer || !els.accountDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
-  // Bottom tab bar: Chats / Ideas / Library / Settings. The tab pill only
+  // Bottom tab bar: Chats / Library / Settings only. The tab pill only
   // reflects where you are; the real open/close happens in the drawer functions.
   function setTabVisual(tab) {
     document.querySelectorAll('.tab').forEach((b) => {
@@ -3111,7 +3110,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     });
   }
   function setTab(tab) {
-    if (tab === 'ideas') { closeLibrary(); closeSettings(); closeAccount(); openIdeas(); return; }
     if (tab === 'library') { closeSettings(); openLibrary(); return; }
     if (tab === 'settings') { closeLibrary(); closeIdeas(); closeAccount(); openSettings(); return; }
     closeLibrary(); closeSettings(); closeIdeas(); closeAccount();
@@ -3408,7 +3406,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     } catch (err) { toast(t('ideasLoadFailed')); }
   }
   function openIdeas() {
-    setTabVisual('ideas');
+    // Ideas is not a bottom tab — it opens as a drawer over Chats.
+    setTabVisual('chats');
     if (els.ideasDrawer) { els.ideasDrawer.classList.add('open'); els.ideasDrawer.setAttribute('aria-hidden', 'false'); }
     if (els.ideasScrim) els.ideasScrim.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -5923,6 +5922,8 @@ ${langRule}`;
     });
     const btnQuickIdeas = document.getElementById('btnQuickIdeas');
     if (btnQuickIdeas) btnQuickIdeas.addEventListener('click', openIdeas);
+    const btnModeIdeas = document.getElementById('btnModeIdeas');
+    if (btnModeIdeas) btnModeIdeas.addEventListener('click', openIdeas);
     const btnOpenAccountSettings = document.getElementById('btnOpenAccountSettings');
     if (btnOpenAccountSettings) btnOpenAccountSettings.addEventListener('click', openAccount);
     const btnLogoutSettings = document.getElementById('btnLogoutSettings');
