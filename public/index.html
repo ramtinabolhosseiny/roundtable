@@ -1418,52 +1418,157 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   .quick-tab { padding: 6px 10px; }
 }
 
+
+/* ============ Complete redesign (2026-12-10) — bottom tabs, no how-to text ============ */
+:root, [data-theme='light'] {
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-offset: #efeeea;
+  --border: #e0ded8;
+  --border-strong: #cfccc4;
+  --text: #23211e;
+  --text-muted: #6b6862;
+  --text-faint: #a3a099;
+  --send-bg: #1b7a8c;
+  --send-on: #ffffff;
+  --success: #2f7d32;
+  --brand-tint: rgba(27, 122, 140, .14);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+[data-theme='dark'] {
+  --bg: #121212;
+  --surface: #1c1c1c;
+  --surface-2: #232323;
+  --surface-offset: #2a2a2a;
+  --border: #333331;
+  --border-strong: #4a4a47;
+  --text: #e8e6e3;
+  --text-muted: #a3a099;
+  --text-faint: #6f6d68;
+  --send-bg: #25c2b4;
+  --send-on: #062a2e;
+  --success: #7cc47f;
+  --brand-tint: rgba(37, 194, 180, .18);
+}
+.btn-primary { background: var(--brand-deep); color: #fff; }
+[data-theme='dark'] .btn-primary { background: var(--brand); color: #062a2e; }
+
+/* Flat, context-only top bar */
+.navbar { top: 0; margin-top: 0; border: none; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: color-mix(in srgb, var(--surface) 94%, transparent); padding-top: env(safe-area-inset-top, 0px); }
+.navbar-row { min-height: 56px; padding: 4px 8px 4px 12px; cursor: default; }
+.nav-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.navbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nav-action-btn { min-height: 44px; min-width: 44px; border-radius: var(--radius-full); }
+.avatar-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--director-tint); color: var(--director); border: 1px solid var(--director-bright); font-weight: 800; font-size: 16px; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; cursor: pointer; }
+.avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.seats-top { margin-left: 8px; }
+.seats-top .seat-chip { font-size: 0; line-height: 0; padding: 2px; gap: 0; border: none; background: transparent; box-shadow: none; }
+.seats-top .seat-chip .status-dot { width: 8px; height: 8px; }
+
+/* Modes live inside Chats, right under the top bar */
+.mode-bar { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; border-top: 1px solid var(--border); }
+.mode-bar-row { display: flex; gap: 8px; align-items: center; }
+.mode-bar .mode-tabs { flex: 1; min-width: 0; width: auto; }
+.mode-bar .mode-tab { flex: 1; justify-content: center; min-height: 44px; font-size: 15px; padding-inline: 6px; white-space: nowrap; }
+.mode-bar .mode-tab svg { flex-shrink: 0; }
+.mode-bar-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.mode-bar-actions .btn { min-width: 44px; min-height: 44px; }
+.mode-bar .mode-opt { gap: 8px; }
+.mode-bar .mode-opt .field { flex: 1; min-width: 0; }
+.mode-bar .mode-desc { margin: 0; }
+.mode-bar .ai-picker, .mode-bar .audience-picker { gap: 8px; }
+.mode-bar .ai-picker button, .mode-bar .audience-picker button { min-height: 44px; font-size: 15px; }
+
+/* Bottom tab bar + New Chat FAB */
+.tabbar { display: flex; flex-shrink: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 30; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 0 4px; color: var(--text-muted); font-size: 11px; font-weight: 600; background: none; border: none; cursor: pointer; position: relative; }
+.tab .lib-count { position: absolute; top: 3px; right: calc(50% - 30px); background: var(--brand-deep); color: #fff; font-size: 10px; font-style: normal; font-weight: 700; min-width: 16px; height: 16px; border-radius: 999px; display: grid; place-items: center; padding: 0 4px; margin: 0; }
+[data-theme='dark'] .tab .lib-count { background: var(--brand); color: #062a2e; }
+.tab svg { width: 24px; height: 24px; }
+.tab .tab-pill { display: grid; place-items: center; width: 64px; height: 32px; border-radius: 999px; }
+.tab.active { color: var(--brand-deep); }
+[data-theme='dark'] .tab.active { color: var(--brand); }
+.tab.active .tab-pill { background: var(--brand-tint); }
+.fab { position: fixed; right: max(16px, calc((100vw - 960px) / 2 + 16px)); bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 16px); width: 56px; height: 56px; border-radius: 50%; background: var(--brand-deep); color: #fff; font-size: 28px; line-height: 1; display: grid; place-items: center; box-shadow: var(--shadow-md); z-index: 35; border: none; cursor: pointer; }
+.fab span { display: block; transform: translateY(-1px); }
+[data-theme='dark'] .fab { background: var(--brand); color: #062a2e; }
+.fab:active { transform: scale(.95); }
+.fab.confirming { background: var(--error); }
+
+/* Chat: simpler bubbles, no how-to clutter */
+.msg-body { max-width: min(72ch, 80%); }
+.empty-state { align-items: center; text-align: center; max-width: 100%; padding-top: var(--space-8); }
+.empty-participants { justify-content: center; }
+.suggestions { justify-content: center; }
+
+/* Settings: group heads are plain section labels now */
+.settings-cat-head h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
+.settings-cat-head { padding-inline: 2px; }
+#settingsAccountCard .account-who button { margin-left: auto; }
+.signout-row { color: var(--error); border: 1px solid var(--border); border-radius: var(--radius-md); min-height: 48px; width: 100%; justify-content: center; font-weight: 700; }
+#settingsAppearance .field { margin: 0; }
+
+/* Accessibility: 44px targets, 16px inputs, toast clears the tab bar */
+.mode-tab, .ai-picker button, .audience-picker button, .lang-picker button, .chip, .btn { min-height: 44px; }
+.field input[type='text'], .field input[type='password'], .field select, .field textarea, .account-form input, .ideas-form input, .ideas-form textarea { font-size: 16px; }
+.toast { bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 88px); }
+@media (max-width: 640px) {
+  .toast { top: auto; bottom: calc(56px + env(safe-area-inset-bottom, 0px) + 88px); transform: translate(-50%, 16px); }
+  .mode-bar .mode-tab { font-size: 13px; }
+  .mode-bar .mode-tab svg { display: none; }
+  .msg-body { max-width: 80%; }
+}
 </style>
 </head>
 <body>
   <div id="app">
 
     <header class="navbar" id="topNav">
-      <div class="navbar-row" id="navBarRow" title="Open the menu">
-        <button type="button" class="nav-toggle" id="btnNavToggle" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu">
-          <img class="nav-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSb3VuZHRhYmxlIGxvZ28gbWFyayI+CiAgPCEtLSBSb3VuZHRhYmxlIG1hcms6IGEgcm91bmQgdGFibGUgZm9ybWVkIGJ5IHR3byBzcGVlY2ggYnViYmxlcyBmYWNpbmcgZWFjaCBvdGhlci4KICAgICAgIExlZnQgdm9pY2U6IGJyaWdodCB0ZWFsLiBSaWdodCB2b2ljZTogZGVlcCB0ZWFsLiBUaGUgZW1wdHkgY2VudHJlIGlzIHRoZSB0YWJsZS4gLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPgogICAgPHBhdGggZD0iTTEwMCAzNiBBNjQgNjQgMCAwIDAgMTAwIDE2NCIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjIwIi8+CiAgICA8cGF0aCBkPSJNMTAwIDM2IEE2NCA2NCAwIDAgMSAxMDAgMTY0IiBzdHJva2U9IiMxQjdBOEMiIHN0cm9rZS13aWR0aD0iMjAiLz4KICA8L2c+CiAgPHBvbHlnb24gcG9pbnRzPSIxNCwxMDAgMzIsODYgMzIsMTE0IiBmaWxsPSIjMjVDMkI0Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxODYsMTAwIDE2OCw4NiAxNjgsMTE0IiBmaWxsPSIjMUI3QThDIi8+Cjwvc3ZnPgo=" alt="" width="26" height="26" aria-hidden="true" />
+      <div class="navbar-row">
+        <div class="nav-brand">
+          <img class="nav-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSb3VuZHRhYmxlIGxvZ28gbWFyayI+CiAgPCEtLSBSb3VuZHRhYmxlIG1hcms6IGEgcm91bmQgdGFibGUgZm9ybWVkIGJ5IHR3byBzcGVlY2ggYnViYmxlcyBmYWNpbmcgZWFjaCBvdGhlci4KICAgICAgIExlZnQgdm9pY2U6IGJyaWdodCB0ZWFsLiBSaWdodCB2b2ljZTogZGVlcCB0ZWFsLiBUaGUgZW1wdHkgY2VudHJlIGlzIHRoZSB0YWJsZS4gLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPgogICAgPHBhdGggZD0iTTEwMCAzNiBBNjQgNjQgMCAwIDAgMTAwIDE2NCIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjIwIi8+CiAgICA8cGF0aCBkPSJNMTAwIDM2IEE2NCA2NCAwIDAgMSAxMDAgMTY0IiBzdHJva2U9IiMxQjdBOEMiIHN0cm9rZS13aWR0aD0iMjAiLz4KICA8L2c+CiAgPHBvbHlnb24gcG9pbnRzPSIxNCwxMDAgMzIsODYgMzIsMTE0IiBmaWxsPSIjMjVDMkI0Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxODYsMTAwIDE2OCw4NiAxNjgsMTE0IiBmaWxsPSIjMUI3QThDIi8+Cjwvc3ZnPgo=" alt="Roundtable" width="26" height="26" />
           <span class="nav-title">Roundtable</span>
-        </button>
-        <button type="button" class="btn btn-menu" id="btnNavMenu" aria-expanded="false" aria-controls="navPanel" title="Open or close the menu" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-      </div>
-
-      <!-- Quick bar: modes, Ideas and New chat, visible without
-           opening the menu. -->
-      <nav class="quick-bar" aria-label="Quick actions">
-        <div class="quick-modes" role="tablist" aria-label="Modes">
-          <button type="button" class="quick-tab active" data-mode="roundtable" role="tab" aria-selected="true"><span class="mode-dot" style="background:var(--director-bright)"></span><span data-i18n="modeNameRoundtable">Roundtable</span></button>
-          <button type="button" class="quick-tab" data-mode="guide" role="tab" aria-selected="false"><span class="mode-dot" style="background:var(--gem-bright)"></span><span data-i18n="modeNameGuide">Guide Me</span></button>
-          <button type="button" class="quick-tab" data-mode="sources" role="tab" aria-selected="false"><span class="mode-dot" style="background:#6daa45"></span><span data-i18n="modeNameSources">Source Finder</span></button>
+          <div class="seats seats-top" id="seatChipsPanel" aria-hidden="true"></div>
         </div>
-        <button type="button" class="quick-action" id="btnQuickIdeas" data-testid="button-quick-ideas" aria-label="Ideas">💡 <span data-i18n="ideas">Ideas</span></button>
-        <button type="button" class="quick-action" id="btnQuickNewChat" data-testid="button-quick-new-chat" aria-label="New chat">＋ <span data-i18n="newChat">New chat</span></button>
-      </nav>
-
-      <div class="nav-panel" id="navPanel" aria-hidden="true">
-      <div class="nav-panel-inner">
-      <div class="nav-panel-content">
-    <!-- The API-key seat lights live here, in the expanded menu -->
-    <div class="panel-seats-row" id="panelSeatsRow">
-      <span class="opt-label" data-i18n="participants">Participants</span>
-      <div class="seats seats-panel" id="seatChipsPanel" aria-label="Participants"></div>
-    </div>
-    <!-- Menu: mode switcher -->
-    <nav class="mode-bar" data-i18n-aria="chooseMode" aria-label="Choose a mode">
-      <div class="mode-tabs" role="tablist" data-i18n-aria="modesLabel" aria-label="Modes">
-        <button class="mode-tab active" data-mode="roundtable" role="tab" aria-selected="true"><span class="mode-dot" style="background:var(--director-bright)"></span> <span data-i18n="modeNameRoundtable">Roundtable</span></button>
-        <button class="mode-tab" data-mode="guide" role="tab" aria-selected="false"><span class="mode-dot" style="background:var(--gem-bright)"></span> <span data-i18n="modeNameGuide">Guide Me</span> 🧭</button>
-        <button class="mode-tab" data-mode="sources" role="tab" aria-selected="false"><span class="mode-dot" style="background:#6daa45"></span> <span data-i18n="modeNameSources">Source Finder</span> 🔗</button>
+        <div class="navbar-actions">
+          <button type="button" class="btn btn-icon btn-ghost nav-action-btn" id="btnQuickIdeas" data-testid="button-quick-ideas" data-i18n-aria="ideas" aria-label="Ideas" title="Ideas">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+          </button>
+          <button type="button" class="avatar-btn" id="btnAccount" data-testid="button-account" data-i18n-aria="account" aria-label="Account" title="Account">D</button>
+        </div>
       </div>
-
-      <p class="mode-desc" id="modeDesc" hidden></p>
-
+      <div class="mode-bar" id="modeBar">
+        <div class="mode-bar-row">
+          <div class="mode-tabs" role="tablist" aria-label="Modes">
+            <button type="button" class="mode-tab active" data-mode="roundtable" role="tab" aria-selected="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="2.5"/></svg>
+              <span data-i18n="modeRoundtable">Roundtable</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="guide" role="tab" aria-selected="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7"/><circle cx="12" cy="16.8" r=".6" fill="currentColor" stroke="none"/></svg>
+              <span data-i18n="modeGuide">Guide Me</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="sources" role="tab" aria-selected="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-.6 1-.6 1.8"/><circle cx="12" cy="16.5" r=".6" fill="currentColor" stroke="none"/></svg>
+              <span data-i18n="modeSources">Source Finder</span>
+            </button>
+          </div>
+          <div class="mode-bar-actions">
+        <button class="btn btn-icon btn-ghost" id="btnSaveChat" data-testid="button-save-chat" title="Save the current chat to your Library and download it as a file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+         
+        </button>
+        <button class="btn btn-icon btn-ghost" id="btnExport" data-testid="button-export" title="Download the conversation as Markdown">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+         
+        </button>
+          </div>
+        </div>
+        <p class="mode-desc" id="modeDesc" hidden></p>
       <!-- Guide Me options -->
       <div class="mode-opt" id="optGuide" hidden>
         <span class="opt-label" data-i18n="guideMeLabel">Guide me</span>
@@ -1471,9 +1576,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <button data-ai="perplexity">◎ Perplexity</button>
           <button data-ai="gemini" class="active-gem">✦ Gemini</button>
         </div>
-        <span style="font-size:var(--text-sm); color:var(--text-muted)" data-i18n="guideOptText">This AI won't just give you the answer — it will show you how to get it, step by step.</span>
       </div>
-
       <!-- Source Finder options -->
       <div class="mode-opt" id="optSources" hidden>
         <span class="opt-label" data-i18n="findWith">Find with</span>
@@ -1493,56 +1596,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <span class="rule-pill blocked">Reddit</span>
         </div>
       </div>
-    </nav>
-
-      <div class="lang-row">
-        <span class="opt-label" data-i18n="language">Language</span>
-        <div class="lang-picker" id="navLangPicker" role="group" aria-label="Language">
-          <button type="button" data-lang="en">English</button>
-          <button type="button" data-lang="fa">فارسی</button>
-          <button type="button" data-lang="fr">Français</button>
-        </div>
-      </div>
-
-      <div class="nav-actions-row">
-        <button class="btn btn-ghost" id="btnNewChat" data-testid="button-new-chat" title="Save this chat to the Library and start a fresh chat in this mode">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          <span data-i18n="newChat">New chat</span>
-        </button>
-        <button class="btn btn-ghost" id="btnSaveChat" data-testid="button-save-chat" title="Save the current chat to your Library and download it as a file">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-          <span data-i18n="saveChat">Save chat</span>
-        </button>
-        <button class="btn btn-ghost" id="btnLibraryPanel" data-testid="button-library-panel" title="Open your Library — all saved chats">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span data-i18n="library">Library</span><em class="lib-count" id="libCountPanel" hidden>0</em>
-        </button>
-        <button class="btn btn-ghost" id="btnExport" data-testid="button-export" title="Download the conversation as Markdown">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          <span data-i18n="export">Export</span>
-        </button>
-        <button class="btn btn-ghost" id="btnIdeas" data-testid="button-ideas" title="Ideas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
-          <span data-i18n="ideas">Ideas</span>
-        </button>
-        <button class="btn btn-ghost" id="btnAccount" data-testid="button-account" title="Account">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span data-i18n="account">Account</span>
-        </button>
-        <button class="btn btn-ghost" id="btnTheme" data-testid="button-theme" aria-label="Switch to light mode" title="Toggle theme">
-          <span data-i18n="themeToggle">Theme</span>
-        </button>
-        <button class="btn btn-primary" id="btnSettingsPanel" data-testid="button-settings-panel" title="Open Settings — API keys, models, personas, voices">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span data-i18n="settingsAndKeys">Settings &amp; API keys</span>
-        </button>
-        <span class="nav-actions-note" data-i18n="navNote">API keys, models, personas &amp; voices live in Settings.</span>
-      </div>
-      </div>
-      </div>
       </div>
     </header>
-
     <main class="chat" id="chat">
       <div class="chat-scroll" id="chatScroll">
         <section class="empty-state" id="emptyState">
@@ -1550,8 +1605,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             <img class="empty-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSb3VuZHRhYmxlIGxvZ28gbWFyayI+CiAgPCEtLSBSb3VuZHRhYmxlIG1hcms6IGEgcm91bmQgdGFibGUgZm9ybWVkIGJ5IHR3byBzcGVlY2ggYnViYmxlcyBmYWNpbmcgZWFjaCBvdGhlci4KICAgICAgIExlZnQgdm9pY2U6IGJyaWdodCB0ZWFsLiBSaWdodCB2b2ljZTogZGVlcCB0ZWFsLiBUaGUgZW1wdHkgY2VudHJlIGlzIHRoZSB0YWJsZS4gLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPgogICAgPHBhdGggZD0iTTEwMCAzNiBBNjQgNjQgMCAwIDAgMTAwIDE2NCIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjIwIi8+CiAgICA8cGF0aCBkPSJNMTAwIDM2IEE2NCA2NCAwIDAgMSAxMDAgMTY0IiBzdHJva2U9IiMxQjdBOEMiIHN0cm9rZS13aWR0aD0iMjAiLz4KICA8L2c+CiAgPHBvbHlnb24gcG9pbnRzPSIxNCwxMDAgMzIsODYgMzIsMTE0IiBmaWxsPSIjMjVDMkI0Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxODYsMTAwIDE2OCw4NiAxNjgsMTE0IiBmaWxsPSIjMUI3QThDIi8+Cjwvc3ZnPgo=" alt="" width="64" height="64" />
           </div>
           <h2 id="emptyTitle">Take your seat at the table</h2>
-          <p class="empty-lede" id="emptyLede">This is a working group chat: you direct, Perplexity and Gemini respond &mdash; to you and to each other. @mention an AI to address it directly, or write to the room and both will answer.</p>
-          <div class="empty-participants" aria-label="Participants">
+              <div class="empty-participants" aria-label="Participants">
             <div class="empty-participant">
               <img class="empty-pplx-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJQZXJwbGV4aXR5IGF2YXRhciDigJQgZ2xvd2luZyBjb21wYXNzIHN0YXIgbmV0d29yayBvbiBkYXJrIG5hdnkiPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iNzglIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJBMzI2NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUyJSIgc3RvcC1jb2xvcj0iIzIwMjY0RSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjE2MkYiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNvcmVHbG93IiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGNkUwIiBzdG9wLW9wYWNpdHk9IjAuOTUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIzOCUiIHN0b3AtY29sb3I9IiNGRkU5QjgiIHN0b3Atb3BhY2l0eT0iMC4zOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkU5QjgiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idGVhbExpbmUiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjM0VERkQyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMjVDMkI0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFCN0E4QyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNvZnRHbG93IiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIxODAlIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMi4yIiByZXN1bHQ9ImIiLz4KICAgICAgPGZlTWVyZ2U+CiAgICAgICAgPGZlTWVyZ2VOb2RlIGluPSJiIi8+CiAgICAgICAgPGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+CiAgICAgIDwvZmVNZXJnZT4KICAgIDwvZmlsdGVyPgogICAgPGZpbHRlciBpZD0ic3Rhckdsb3ciIHg9Ii02MCUiIHk9Ii02MCUiIHdpZHRoPSIyMjAlIiBoZWlnaHQ9IjIyMCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgoKICA8IS0tIERhcmsgbmF2eSByb3VuZGVkIHNxdWFyZSAtLT4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMTE4IiBoZWlnaHQ9IjExOCIgcng9IjI4IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSIxMTgiIGhlaWdodD0iMTE4IiByeD0iMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1QzJCNCIgc3Ryb2tlLW9wYWNpdHk9IjAuMjIiIHN0cm9rZS13aWR0aD0iMSIvPgoKICA8IS0tIEFtYmllbnQgY29yZSBnbG93IC0tPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM0IiBmaWxsPSJ1cmwoI2NvcmVHbG93KSIvPgoKICA8IS0tIFJvdW5kZWQgaGV4YWdvbiDigJQgb3V0ZXIgLS0+CiAgPHBhdGggZD0iTTYwIDE0LjUgTDk3LjUgMzYuMiBMOTcuNSA4My44IEw2MCAxMDUuNSBMMjIuNSA4My44IEwyMi41IDM2LjIgWiIKICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9InVybCgjdGVhbExpbmUpIiBzdHJva2Utd2lkdGg9IjEuMzUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuOTUiLz4KICA8IS0tIFJvdW5kZWQgaGV4YWdvbiDigJQgaW5uZXIsIGZhaW50ZXIgLS0+CiAgPHBhdGggZD0iTTYwIDIzIEw4OS41IDQwLjIgTDg5LjUgNzkuOCBMNjAgOTcgTDMwLjUgNzkuOCBMMzAuNSA0MC4yIFoiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjAuNzUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuMzgiLz4KCiAgPCEtLSBOZXR3b3JrOiB0aGluIGludGVybG9ja2luZyBsaW5lcyBsaW5raW5nIGV2ZXJ5IHBvaW50IHRvIHRoZSBjZW50cmUgLS0+CiAgPGcgc3Ryb2tlPSIjN0ZFOEREIiBzdHJva2Utd2lkdGg9IjAuODUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC42MiI+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjYwIiB5Mj0iMTQuNSIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI5Ny41IiB5Mj0iMzYuMiIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI5Ny41IiB5Mj0iODMuOCIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI2MCIgeTI9IjEwNS41Ii8+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjIyLjUiIHkyPSI4My44Ii8+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjIyLjUiIHkyPSIzNi4yIi8+CiAgICA8IS0tIGNyb3NzLWxpbmtzIGJldHdlZW4gbmVpZ2hib3VycyAtLT4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjE0LjUiIHgyPSI5Ny41IiB5Mj0iODMuOCIgb3BhY2l0eT0iMC40NSIvPgogICAgPGxpbmUgeDE9Ijk3LjUiIHkxPSIzNi4yIiB4Mj0iMjIuNSIgeTI9IjgzLjgiIG9wYWNpdHk9IjAuNDUiLz4KICAgIDxsaW5lIHgxPSIyMi41IiB5MT0iMzYuMiIgeDI9IjYwIiB5Mj0iMTA1LjUiIG9wYWNpdHk9IjAuNDUiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjI4Ij4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjIzIiB4Mj0iODkuNSIgeTI9Ijc5LjgiLz4KICAgIDxsaW5lIHgxPSI4OS41IiB5MT0iNDAuMiIgeDI9IjMwLjUiIHkyPSI3OS44Ii8+CiAgICA8bGluZSB4MT0iMzAuNSIgeTE9IjQwLjIiIHgyPSI2MCIgeTI9Ijk3Ii8+CiAgPC9nPgoKICA8IS0tIE5ldHdvcmsgbm9kZXMgb24gdGhlIGhleGFnb24gLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NvZnRHbG93KSI+CiAgICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjE0LjUiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iOTcuNSIgY3k9IjM2LjIiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iOTcuNSIgY3k9IjgzLjgiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIxMDUuNSIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iODMuOCIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iMzYuMiIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8IS0tIHNtYWxsZXIgbWlkLW5ldHdvcmsgcG9pbnRzIC0tPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMS43IiBmaWxsPSIjMjVDMkI0Ii8+CiAgICA8Y2lyY2xlIGN4PSI3OSIgY3k9IjQ4IiByPSIxLjciIGZpbGw9IiMyNUMyQjQiLz4KICAgIDxjaXJjbGUgY3g9Ijc5IiBjeT0iNzIiIHI9IjEuNyIgZmlsbD0iIzI1QzJCNCIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI4MyIgcj0iMS43IiBmaWxsPSIjMjVDMkI0Ii8+CiAgICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjcyIiByPSIxLjciIGZpbGw9IiMyNUMyQjQiLz4KICAgIDxjaXJjbGUgY3g9IjQxIiBjeT0iNDgiIHI9IjEuNyIgZmlsbD0iIzI1QzJCNCIvPgogIDwvZz4KCiAgPCEtLSBDb21wYXNzIHN0YXIg4oCUIHNvZnQgZ2xvdyBjb3B5IHVuZGVybmVhdGggLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3N0YXJHbG93KSIgb3BhY2l0eT0iMC45Ij4KICAgIDxwYXRoIGQ9Ik02MCAzMCBMNjUuMiA1NC44IEw5MCA2MCBMNjUuMiA2NS4yIEw2MCA5MCBMNTQuOCA2NS4yIEwzMCA2MCBMNTQuOCA1NC44IFoiIGZpbGw9IiNGRkVGQzQiLz4KICAgIDxwYXRoIGQ9Ik02MCA0MS41IEw2My42IDU2LjQgTDc4LjUgNjAgTDYzLjYgNjMuNiBMNjAgNzguNSBMNTYuNCA2My42IEw0MS41IDYwIEw1Ni40IDU2LjQgWiIgZmlsbD0iI0ZGRjhFNyIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNjAgNjApIiBvcGFjaXR5PSIwLjkyIi8+CiAgPC9nPgogIDwhLS0gQ29tcGFzcyBzdGFyIOKAlCBjcmlzcCB3YXJtLXdoaXRlIGNvcmUgLS0+CiAgPHBhdGggZD0iTTYwIDMwIEw2NS4yIDU0LjggTDkwIDYwIEw2NS4yIDY1LjIgTDYwIDkwIEw1NC44IDY1LjIgTDMwIDYwIEw1NC44IDU0LjggWiIgZmlsbD0iI0ZGRkJFQiIgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik02MCA0MS41IEw2My42IDU2LjQgTDc4LjUgNjAgTDYzLjYgNjMuNiBMNjAgNzguNSBMNTYuNCA2My42IEw0MS41IDYwIEw1Ni40IDU2LjQgWiIgZmlsbD0iI0ZGRkZGRiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNjAgNjApIiBvcGFjaXR5PSIwLjk1Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNC42IiBmaWxsPSIjMjAyNjRFIiBzdHJva2U9IiNGRkZCRUIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMS45IiBmaWxsPSIjRkZGQkVCIi8+Cjwvc3ZnPgo=" alt="Perplexity avatar — glowing compass star network on dark navy" width="56" height="56" />
               <span class="avatar-name avatar-name-pplx">Perplexity</span>
@@ -1561,19 +1615,12 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
               <span class="avatar-name avatar-name-gem">Gemini</span>
             </div>
           </div>
-          <ol class="empty-steps" id="emptySteps">
-            <li><strong>No keys to add.</strong> The Gemini and Groq keys are set up on the server, so both AIs are ready to go.</li><li><strong>Say hello.</strong></li>
-          </ol>
-          <div class="suggestions" id="suggestions" aria-label="Suggested openers">
+              <div class="suggestions" id="suggestions" aria-label="Suggested openers">
             <button class="chip" data-suggest="Team, let's plan a weekend trip somewhere warm on a budget. @Perplexity find options, @Gemini sanity-check the costs.">Plan a budget weekend trip</button>
             <button class="chip" data-suggest="I have an app idea. Help me pressure-test it: @Gemini play devil's advocate, @Perplexity defend the idea with evidence.">Pressure-test my app idea</button>
             <button class="chip" data-suggest="Settle a debate for me: is it better to learn a new skill deeply or broadly first? Both of you argue your side.">Settle a debate</button>
           </div>
-          <button class="btn btn-primary" id="btnOpenSettingsFromEmpty" data-testid="button-open-settings-empty">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span data-i18n="openSettingsKeys">Open settings</span>
-          </button>
-        </section>
+            </section>
         <div class="message-list" id="messageList" role="log" aria-live="polite" aria-label="Conversation"></div>
       </div>
     </main>
@@ -1585,11 +1632,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <button class="chip chip-gem" data-mention="gemini" data-testid="button-mention-gemini">@Gemini</button>
           <span class="crosstalk-note" id="crossTalkNote" title="How many times the AIs may reply to each other after answering you"></span>
         </div>
-        <div class="mention-row" id="composerModeHint" hidden>
-          <span id="composerHintText" style="font-size:var(--text-xs); color:var(--text-muted); font-weight:600"></span>
-          <span class="crosstalk-note" id="composerHintRight"></span>
-        </div>
-        <div class="attach-preview" id="attachPreview"></div>
+          <div class="attach-preview" id="attachPreview"></div>
         <div class="input-row">
           <label class="sr-only" for="input">Message the room</label>
           <input type="file" id="fileInput" hidden multiple />
@@ -1611,10 +1654,29 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <button class="btn btn-icon btn-ghost btn-tts" id="btnTts" data-testid="button-tts" aria-pressed="true" aria-label="Turn AI voices off" title="AI voices on / off">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </button>
-          <p class="composer-hint" data-i18n="composerHint">Enter to send &middot; Shift+Enter for a new line &middot; keys stay in your browser</p>
-        </div>
+            </div>
       </div>
     </footer>
+
+    <!-- Bottom tab bar -->
+    <nav class="tabbar" id="tabBar" aria-label="Main navigation">
+      <button type="button" class="tab is-active" data-tab="chats" aria-current="page">
+        <span class="tab-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+        <span data-i18n="tabChats">Chats</span>
+      </button>
+      <button type="button" class="tab" data-tab="library">
+        <span class="tab-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <em class="lib-count" id="libCountPanel" hidden>0</em>
+        <span data-i18n="tabLibrary">Library</span>
+      </button>
+      <button type="button" class="tab" data-tab="settings">
+        <span class="tab-pill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span data-i18n="tabSettings">Settings</span>
+      </button>
+    </nav>
+
+    <!-- New chat FAB -->
+    <button type="button" class="fab" id="btnNewChat" data-testid="button-new-chat" data-i18n-aria="newChat" aria-label="New chat"><span aria-hidden="true">＋</span></button>
 
     <div class="drawer-scrim" id="drawerScrim" hidden></div>
 
@@ -1626,14 +1688,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         </button>
       </div>
 
-      <nav class="settings-nav" id="settingsNav" aria-label="Settings sections">
-        <button type="button" class="settings-nav-btn active" data-target="settingsGemini" style="--pill-fill:var(--cat1-fill);--pill-on:var(--cat1-on)"><span class="nav-dot"></span><span data-i18n="setNavKeys">Keys</span></button>
-        <button type="button" class="settings-nav-btn" data-target="settingsTest" style="--pill-fill:var(--cat1-fill);--pill-on:var(--cat1-on)"><span class="nav-dot"></span><span data-i18n="setNavTest">Test</span></button>
-        <button type="button" class="settings-nav-btn" data-target="settingsLanguage" style="--pill-fill:var(--cat2-fill);--pill-on:var(--cat2-on)"><span class="nav-dot"></span><span data-i18n="setNavBasics">Basics</span></button>
-        <button type="button" class="settings-nav-btn" data-target="settingsDynamics" style="--pill-fill:var(--cat3-fill);--pill-on:var(--cat3-on)"><span class="nav-dot"></span><span data-i18n="setNavChat">Chat</span></button>
-        <button type="button" class="settings-nav-btn" data-target="settingsVoice" style="--pill-fill:var(--cat3-fill);--pill-on:var(--cat3-on)"><span class="nav-dot"></span><span data-i18n="setNavVoice">Voice</span></button>
-        <button type="button" class="settings-nav-btn" data-target="settingsPrivacy" style="--pill-fill:var(--cat4-fill);--pill-on:var(--cat4-on)"><span class="nav-dot"></span><span data-i18n="setNavAbout">Privacy</span></button>
-      </nav>
 
       <div class="drawer-body">
         <div class="storage-warning" id="storageWarning" role="alert" hidden>
@@ -1641,23 +1695,114 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <span data-i18n="storageWarningBody">This browser is blocking local storage (private / incognito mode, a sandboxed frame, or storage turned off), so anything you change here will be gone when the page reloads — even though it may look saved. Open Roundtable in a normal browser tab on this device.</span>
         </div>
         <p class="storage-ok" id="storageOk" data-i18n="storageOk">✓ Storage check passed — settings saved in this browser will still be here after a reload.</p>
-
-        <div class="settings-cat cat-connect">
-          <div class="settings-cat-head">
-            <span class="settings-cat-num" aria-hidden="true">1</span>
-            <div>
-              <h3 data-i18n="catConnect">Connect your AIs</h3>
-              <p data-i18n="catConnectNote">The Gemini and Groq keys are set up on the server &mdash; nothing to type in here. Test the connection below. Everything else on this page is optional.</p>
+        <div class="settings-cat">
+          <div class="settings-cat-head"><h3 data-i18n="setGroupProfile">Profile</h3></div>
+        <section class="settings-group" id="settingsAccountCard">
+          <div class="account-who">
+            <div class="profile-pic-preview" id="settingsPicPreview" aria-hidden="true">D</div>
+            <div class="account-who-text">
+              <div class="account-who-name"><span id="settingsWhoName">Director</span></div>
+              <div class="account-who-email" id="settingsWhoEmail"></div>
+            </div>
+            <button class="btn btn-ghost" id="btnOpenAccountSettings" type="button"><span data-i18n="account">Account</span></button>
+          </div>
+        </section>
+        <section class="settings-group" id="settingsYou">
+          <h3 data-i18n="you">You</h3>
+          <div class="field">
+            <label for="setUserName" data-i18n="displayName">Display name</label>
+            <input type="text" id="setUserName" data-testid="input-username" autocomplete="nickname" placeholder="Director" />
+          </div>
+          <div class="field">
+            <label data-i18n="profilePicture">Profile picture</label>
+            <div class="profile-pic-row">
+              <div class="profile-pic-preview" id="profilePicPreview" aria-hidden="true">D</div>
+              <div>
+                <input type="file" id="setProfilePicInput" accept="image/*" hidden />
+                <button class="btn btn-ghost" id="btnUploadProfilePic" type="button" data-i18n="uploadPicture">Upload picture</button>
+                <button class="btn btn-ghost" id="btnRemoveProfilePic" type="button" data-i18n="removePicture">Remove</button>
+              </div>
             </div>
           </div>
-
+          <div class="field">
+            <label data-i18n="directorBubble">Director bubble colour</label>
+            <div class="color-swatches" id="directorBubbleSwatches" role="group" aria-label="Director bubble colour">
+              <button type="button" class="color-swatch" data-color="#f5c542" style="background:#f5c542" aria-label="Amber"></button>
+              <button type="button" class="color-swatch" data-color="#7fe3d0" style="background:#7fe3d0" aria-label="Teal"></button>
+              <button type="button" class="color-swatch" data-color="#a5d8ff" style="background:#a5d8ff" aria-label="Sky blue"></button>
+              <button type="button" class="color-swatch" data-color="#b7e4a8" style="background:#b7e4a8" aria-label="Green"></button>
+              <button type="button" class="color-swatch" data-color="#f5b8c4" style="background:#f5b8c4" aria-label="Rose"></button>
+              <button type="button" class="color-swatch" data-color="#d3b8f5" style="background:#d3b8f5" aria-label="Lilac"></button>
+              <input type="color" id="setDirectorBubbleColor" class="color-custom" data-testid="input-director-bubble-color" value="#f5c542" aria-label="Custom colour" />
+            </div>
+          </div>
+        </section>
+        </div>
+        <div class="settings-cat">
+          <div class="settings-cat-head"><h3 data-i18n="setGroupPrefs">Preferences</h3></div>
+        <section class="settings-group" id="settingsLanguage">
+          <h3 data-i18n="language">Language</h3>
+          <div class="field">
+            <span class="opt-label" data-i18n="appLanguage">App language</span>
+            <div class="lang-picker" id="settingsLangPicker" role="group" aria-label="Language">
+              <button type="button" data-lang="en">English</button>
+              <button type="button" data-lang="fa">فارسی</button>
+              <button type="button" data-lang="fr">Français</button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-group" id="settingsDynamics">
+          <h3 data-i18n="groupDynamics">Group dynamics</h3>
+          <div class="field">
+            <label for="setCrossTalk"><span data-i18n="crossTalkLabel">Cross-talk rounds after your message &mdash; </span><output id="crossTalkOut" for="setCrossTalk">1</output></label>
+            <input type="range" id="setCrossTalk" data-testid="input-crosstalk" min="0" max="3" step="1" value="1" />
+          </div>
+        </section>
+        <section class="settings-group" id="settingsVoice">
+          <h3 data-i18n="voice">Voice</h3>
+          <div class="voice-toggle-well">
+            <div class="toggle-field">
+              <input type="checkbox" id="setAutoSpeak" data-testid="toggle-auto-speak" checked />
+              <label for="setAutoSpeak" data-i18n="autoSpeak">Read answers aloud automatically</label>
+            </div>
+          </div>
+          <div class="voice-grid">
+            <div class="field">
+              <label for="setPplxVoice" data-i18n="pplxVoice">Perplexity voice</label>
+              <select id="setPplxVoice" data-testid="select-pplx-voice"></select>
+            </div>
+            <div class="field">
+              <label for="setGemVoice" data-i18n="gemVoice">Gemini voice</label>
+              <select id="setGemVoice" data-testid="select-gem-voice"></select>
+            </div>
+          </div>
+          <div class="voice-test-box">
+            <div class="field" style="margin-bottom:0">
+              <label data-i18n="testVoicesLabel">Test the voices</label>
+              <div class="voice-test-btns">
+                <button class="btn btn-ghost btn-test-voice" data-seat="perplexity" data-testid="button-test-voice-pplx" type="button" style="border:1px solid var(--border-strong)" data-i18n="testPplxVoice">Test Perplexity voice</button>
+                <button class="btn btn-ghost btn-test-voice" data-seat="gemini" data-testid="button-test-voice-gem" type="button" style="border:1px solid var(--border-strong)" data-i18n="testGemVoice">Test Gemini voice</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        </div>
+        <div class="settings-cat">
+          <div class="settings-cat-head"><h3 data-i18n="setGroupAppearance">Appearance</h3></div>
+        <section class="settings-group" id="settingsAppearance">
+          <div class="field">
+            <button class="btn btn-ghost" id="btnTheme" data-testid="button-theme" type="button" aria-label="Switch theme">
+              <span data-i18n="themeToggle">Theme</span>
+            </button>
+          </div>
+        </section>
+        </div>
+        <div class="settings-cat cat-connect">
+          <div class="settings-cat-head"><h3 data-i18n="catConnect">Connect your AIs</h3></div>
         <section class="settings-group group-gem" id="settingsGemini">
           <div class="group-head-row">
             <h3 data-i18n="geminiSeat">Gemini seat</h3>
             <span class="key-status" id="keyStatusGem">Checking…</span>
-          </div>
-          <div class="field">
-            <p class="group-note" data-i18n="serverKeyNoteGem">Gemini&rsquo;s key is managed on the server &mdash; it is never typed in here and never sent to your browser.</p>
           </div>
           <details class="advanced">
             <summary><span data-i18n="advanced">Advanced — model &amp; persona</span><svg class="adv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1678,15 +1823,10 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             </div>
           </details>
         </section>
-
         <section class="settings-group group-pplx" id="settingsPplx">
           <div class="group-head-row">
             <h3 data-i18n="pplxSeat">Perplexity seat</h3>
             <span class="key-status" id="keyStatusPplx">Checking…</span>
-          </div>
-          <p class="group-note" data-i18n="pplxNote">Runs on Groq&rsquo;s free tier &mdash; same key, no cost.</p>
-          <div class="field">
-            <p class="group-note" data-i18n="serverKeyNotePplx">Groq&rsquo;s key (Perplexity seat) is managed on the server &mdash; it is never typed in here and never sent to your browser.</p>
           </div>
           <details class="advanced">
             <summary><span data-i18n="advanced">Advanced — model &amp; persona</span><svg class="adv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1708,147 +1848,29 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             </div>
           </details>
         </section>
-
         <section class="settings-group" id="settingsTest">
           <h3 data-i18n="connCheck">Connection check</h3>
-          <p class="group-note" data-i18n="connCheckNote">Sends one tiny “say OK” request to Gemini and to Groq (Perplexity seat) using the server’s keys and the models above, and shows you the exact result — no more silent failures.</p>
           <button class="btn btn-primary btn-test-keys" id="btnTestKeys" data-testid="button-test-keys" type="button">
             <span data-i18n="testKeys">Test keys</span>
           </button>
           <div class="test-results" id="testResults" aria-live="polite"></div>
         </section>
         </div>
-
-        <div class="settings-cat cat-basics">
-          <div class="settings-cat-head">
-            <span class="settings-cat-num" aria-hidden="true">2</span>
-            <div>
-              <h3 data-i18n="catBasics">You &amp; language</h3>
-              <p data-i18n="catBasicsNote">How the app looks, and the language it talks to you in.</p>
-            </div>
-          </div>
-
-        <section class="settings-group" id="settingsLanguage">
-          <h3 data-i18n="language">Language</h3>
-          <p class="group-note" data-i18n="languageNote">Choose the language for the whole app — the menus, buttons and settings, and the language Perplexity and Gemini answer in. Farsi also switches the page to right-to-left, and Speak uses a voice for the chosen language.</p>
-          <div class="field">
-            <label for="setLanguage" data-i18n="appLanguage">App language</label>
-            <div class="lang-picker" id="settingsLangPicker" role="group" aria-label="Language">
-              <button type="button" data-lang="en">English</button>
-              <button type="button" data-lang="fa">فارسی</button>
-              <button type="button" data-lang="fr">Français</button>
-            </div>
-            <select id="setLanguage" data-testid="select-language" style="margin-top:8px">
-              <option value="en">English</option>
-              <option value="fa">فارسی (Farsi / Persian)</option>
-              <option value="fr">Français (French)</option>
-            </select>
-            <p class="field-help" data-i18n="languageHelp">Saved with your other settings in this browser. Answers already on screen stay as they are — new answers come in the language you pick.</p>
-          </div>
-        </section>
-
-        <section class="settings-group">
-          <h3 data-i18n="you">You</h3>
-          <div class="field">
-            <label for="setUserName" data-i18n="displayName">Display name</label>
-            <input type="text" id="setUserName" data-testid="input-username" autocomplete="nickname" placeholder="Director" />
-            <p class="field-help" data-i18n="displayNameHelp">This is what Perplexity and Gemini call you in the chat.</p>
-          </div>
-          <div class="field">
-            <label data-i18n="profilePicture">Profile picture</label>
-            <div class="profile-pic-row">
-              <div class="profile-pic-preview" id="profilePicPreview" aria-hidden="true">D</div>
-              <div>
-                <input type="file" id="setProfilePicInput" accept="image/*" hidden />
-                <button class="btn btn-ghost" id="btnUploadProfilePic" type="button" data-i18n="uploadPicture">Upload picture</button>
-                <button class="btn btn-ghost" id="btnRemoveProfilePic" type="button" data-i18n="removePicture">Remove</button>
-              </div>
-            </div>
-            <p class="field-help" data-i18n="profilePictureHelp">Your picture shows beside your messages instead of your initial. It stays in this browser only — it is not uploaded to any server.</p>
-          </div>
-          <div class="field">
-            <label data-i18n="directorBubble">Director bubble colour</label>
-            <div class="color-swatches" id="directorBubbleSwatches" role="group" aria-label="Director bubble colour">
-              <button type="button" class="color-swatch" data-color="#f5c542" style="background:#f5c542" aria-label="Amber"></button>
-              <button type="button" class="color-swatch" data-color="#7fe3d0" style="background:#7fe3d0" aria-label="Teal"></button>
-              <button type="button" class="color-swatch" data-color="#a5d8ff" style="background:#a5d8ff" aria-label="Sky blue"></button>
-              <button type="button" class="color-swatch" data-color="#b7e4a8" style="background:#b7e4a8" aria-label="Green"></button>
-              <button type="button" class="color-swatch" data-color="#f5b8c4" style="background:#f5b8c4" aria-label="Rose"></button>
-              <button type="button" class="color-swatch" data-color="#d3b8f5" style="background:#d3b8f5" aria-label="Lilac"></button>
-              <input type="color" id="setDirectorBubbleColor" class="color-custom" data-testid="input-director-bubble-color" value="#f5c542" aria-label="Custom colour" />
-            </div>
-            <p class="field-help" data-i18n="directorBubbleHelp">Your messages sit on the right in this colour, so they stand out from Perplexity and Gemini on the left. Tap a colour, or the rainbow circle for your own.</p>
-          </div>
+        <div class="settings-cat">
+          <div class="settings-cat-head"><h3 data-i18n="catPrivacy">Privacy</h3></div>
+        <section class="settings-group" id="settingsPrivacy">
+          <p class="privacy-note" data-i18n="privacyShort">Chats and settings stay in this browser.</p>
         </section>
         </div>
-
-        <div class="settings-cat cat-chat">
-          <div class="settings-cat-head">
-            <span class="settings-cat-num" aria-hidden="true">3</span>
-            <div>
-              <h3 data-i18n="catChat">Chat &amp; voice</h3>
-              <p data-i18n="catChatNote">How the AIs talk to each other — and out loud.</p>
-            </div>
-          </div>
-
-        <section class="settings-group" id="settingsDynamics">
-          <h3 data-i18n="groupDynamics">Group dynamics</h3>
-          <div class="field">
-            <label for="setCrossTalk"><span data-i18n="crossTalkLabel">Cross-talk rounds after your message &mdash; </span><output id="crossTalkOut" for="setCrossTalk">1</output></label>
-            <input type="range" id="setCrossTalk" data-testid="input-crosstalk" min="0" max="3" step="1" value="1" />
-            <p class="field-help" data-i18n="crossTalkHelp">Each round lets both AIs reply once more to the conversation &mdash; including to each other. 0 means they only answer you.</p>
-          </div>
-        </section>
-
-        <section class="settings-group" id="settingsVoice">
-          <h3 data-i18n="voice">Voice</h3>
-          <div class="voice-toggle-well">
-            <div class="toggle-field">
-              <input type="checkbox" id="setAutoSpeak" data-testid="toggle-auto-speak" checked />
-              <label for="setAutoSpeak" data-i18n="autoSpeak">Read answers aloud automatically</label>
-            </div>
-            <p class="field-help" data-i18n-html="autoSpeakHelp">When this is on, each AI answer is spoken out loud as soon as it finishes (the speaker button by the message box does the same thing). Either way, you can also tap <strong>Speak</strong> under any answer to hear it read aloud, and every answer after it, in order — that works even when auto-speak is off, in every mode including Source Finder.</p>
-          </div>
-          <div class="voice-grid">
-            <div class="field">
-              <label for="setPplxVoice" data-i18n="pplxVoice">Perplexity voice</label>
-              <select id="setPplxVoice" data-testid="select-pplx-voice"></select>
-            </div>
-            <div class="field">
-              <label for="setGemVoice" data-i18n="gemVoice">Gemini voice</label>
-              <select id="setGemVoice" data-testid="select-gem-voice"></select>
-            </div>
-          </div>
-          <div class="voice-test-box">
-            <div class="field" style="margin-bottom:0">
-              <label data-i18n="testVoicesLabel">Test the voices</label>
-              <div class="voice-test-btns">
-                <button class="btn btn-ghost btn-test-voice" data-seat="perplexity" data-testid="button-test-voice-pplx" type="button" style="border:1px solid var(--border-strong)" data-i18n="testPplxVoice">Test Perplexity voice</button>
-                <button class="btn btn-ghost btn-test-voice" data-seat="gemini" data-testid="button-test-voice-gem" type="button" style="border:1px solid var(--border-strong)" data-i18n="testGemVoice">Test Gemini voice</button>
-              </div>
-              <p class="field-help" data-i18n="testVoicesHelp">Hear each voice right now &mdash; no AI answer needed. Tap again while a test is playing to stop it. If a test stays silent, a message will pop up saying why.</p>
-            </div>
-          </div>
-          <p class="field-help" data-i18n="voiceNote" style="margin-top:var(--space-4)">Two distinct male voices are picked automatically when your browser offers them. Chrome works best for voices. A browser notification is sent when the AIs finish replying.</p>
-        </section>
-        </div>
-
-        <div class="settings-cat cat-privacy">
-          <div class="settings-cat-head">
-            <span class="settings-cat-num" aria-hidden="true">4</span>
-            <div>
-              <h3 data-i18n="catPrivacy">Privacy &amp; about</h3>
-            </div>
-          </div>
-          <section class="settings-group" id="settingsPrivacy">
-            <p class="privacy-note" data-i18n-html="privacyNote">Keys are saved in this browser on this device, so they&rsquo;re still here when you reopen the page. They are sent only to Google and Groq — nothing else leaves your machine. Anyone with access to this browser can read saved keys, so use this on a personal device; to remove a saved key, clear it above and it will be erased from storage too. Chats are autosaved in this browser, so they come back after a reload — start a New chat to clear one. Chats you save to the <strong>Library</strong> are also saved in this browser and stay there until you delete them from the Library; only an explicit save ever adds a chat to the Library. Each mode (Roundtable, Guide Me, Source Finder) keeps its own separate chat.</p>
-            <p class="credit-note" data-i18n="creditNote" style="margin-top:var(--space-3)">Roundtable &mdash; built with Perplexity Computer.</p>
+        <div class="settings-cat">
+          <div class="settings-cat-head"><h3 data-i18n="setGroupAbout">About</h3></div>
+          <section class="settings-group">
+        <p class="credit-note" data-i18n="creditNote" style="margin-top:var(--space-3)">Roundtable &mdash; built with Perplexity Computer.</p>
           </section>
         </div>
-      </div>
-
+        <button class="btn btn-ghost signout-row" id="btnLogoutSettings" type="button" hidden><span data-i18n="accountLogout">Log out</span></button>
+            </div>
       <div class="drawer-foot">
-        <span class="saved-auto" data-i18n="savedAuto">Changes save automatically in this browser.</span>
         <button class="btn btn-primary" id="btnDoneSettings" data-testid="button-done-settings" type="button"><span data-i18n="doneBtn">Done</span></button>
       </div>
     </aside>
@@ -1863,14 +1885,12 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         </button>
       </div>
       <div class="drawer-body">
-        <p class="library-intro" data-i18n-html="libraryIntro">Your saved chats live here and <strong>stay saved</strong> in this browser — even after you close or reload Roundtable. Saving a chat also <strong>downloads it as a file</strong> to this device. Tap <strong>Open</strong> to pick a chat back up, or <strong>Delete</strong> to remove it for good.</p>
         <div class="library-actions">
           <button class="btn btn-primary" id="btnSaveToLibrary" data-testid="button-save-to-library" type="button"><span data-i18n="saveCurrentChat">💾 Save current chat</span></button>
           <button class="btn btn-ghost" id="btnNewChatLibrary" data-testid="button-new-chat-library" type="button" style="border:1px solid var(--border-strong)"><span data-i18n="newChatPlus">＋ New chat</span></button>
         </div>
         <p class="field-help" id="libraryStatus" aria-live="polite"></p>
         <div class="library-list" id="libraryList" aria-live="polite"></div>
-        <p class="privacy-note" data-i18n="libraryPrivacy">Saved chats are stored only in this browser on this device, just like your keys. Deleting a chat here removes it from storage straight away — there is no undo, so the delete button asks you to confirm first.</p>
       </div>
     </aside>
 
@@ -1884,7 +1904,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         </button>
       </div>
       <div class="drawer-body">
-        <p class="ideas-intro" data-i18n="ideasIntro">Post an idea, vote on other people’s ideas, and add on to them. Everyone on the live site sees the same feed.</p>
 
         <form class="ideas-form" id="ideasForm" novalidate>
           <div class="field">
@@ -1921,7 +1940,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         </button>
       </div>
       <div class="drawer-body">
-        <p class="ideas-intro" data-i18n="accountIntro">Create an account to keep your name and profile picture on every device you sign in on. Guests can still use the whole site without signing in.</p>
 
         <!-- Logged out: sign up / log in -->
         <div id="accountLoggedOut">
@@ -1992,7 +2010,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <!-- Admin only: every account, with ban / unban -->
           <div class="admin-users" id="adminUsersSection" hidden>
             <h3 data-i18n="adminUsersTitle">Manage accounts</h3>
-            <p class="admin-users-intro" data-i18n="adminUsersIntro">Every account on Roundtable. Only admins can see this.</p>
             <div id="adminUsersList"></div>
             <button class="btn btn-ghost" id="btnAdminBackup" type="button" style="width:100%; justify-content:center; min-height:48px; margin-top:12px"><span data-i18n="adminBackup">Download backup</span></button>
             <p class="account-error" id="adminUsersError" role="alert"></p>
@@ -2135,6 +2152,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       openSettingsKeys: 'Open settings',
       composerHint: 'Enter to send · Shift+Enter for a new line · keys stay in your browser',
       settings: 'Settings', closeSettings: 'Close settings', closeLibrary: 'Close library',
+      tabChats: 'Chats', tabLibrary: 'Library', tabSettings: 'Settings', setGroupProfile: 'Profile', setGroupPrefs: 'Preferences', setGroupAppearance: 'Appearance', setGroupAbout: 'About', accountGuest: 'Guest', privacyShort: 'Chats and settings stay in this browser.',
       storageWarningTitle: '⚠ Settings are NOT being saved in this browser',
       storageWarningBody: 'This browser is blocking local storage (private / incognito mode, a sandboxed frame, or storage turned off), so anything you change here will be gone when the page reloads — even though it may look saved. Open Roundtable in a normal browser tab on this device.',
       storageOk: '✓ Storage check passed — settings saved in this browser will still be here after a reload.',
@@ -2230,7 +2248,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       toastOpenedLib: 'Opened “{title}” from Library', toastDeletedLib: 'Deleted “{title}” from Library', toastDeletedGeneric: 'Deleted from Library',
       libStatus: '{n} saved chat{s} • Current {mode} chat has {cur} message{cs}', libStatusEmpty: 'No saved chats yet • Current {mode} chat has {cur} message{cs}',
       libStatusLinked: ' • Linked to the highlighted saved chat — Save updates it',
-      libEmptyHtml: '<strong>No saved chats yet</strong>Have a chat in any mode, then tap “Save current chat” above — or tap New chat and the old chat is saved here for you automatically. Saved chats stay here until you delete them.',
+      libEmptyHtml: 'Aucune discussion enregistrée.',
       libItemMeta: '{count} message{s} • Saved {when}', libItemLinked: ' • Open in a mode', libOpen: 'Open chat', libDelete: '🗑 Delete', libDeleteConfirm: 'Tap again to delete',
       libCurrentAria: 'Delete this saved chat',
       sysNoKey: '{label} has no API key set up on the server yet — the site owner needs to add it before this mode can work. {hint}',
@@ -2301,6 +2319,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       openSettingsKeys: 'باز کردن تنظیمات',
       composerHint: 'Enter برای فرستادن · Shift+Enter برای خط جدید · کلیدها در مرورگر شما می‌مانند',
       settings: 'تنظیمات', closeSettings: 'بستن تنظیمات', closeLibrary: 'بستن کتابخانه',
+      tabChats: 'گفت‌وگوها', tabLibrary: 'کتابخانه', tabSettings: 'تنظیمات', setGroupProfile: 'پروفایل', setGroupPrefs: 'ترجیحات', setGroupAppearance: 'ظاهر', setGroupAbout: 'درباره', accountGuest: 'مهمان', privacyShort: 'گفت‌وگوها و تنظیمات در همین مرورگر می‌مانند.',
       storageWarningTitle: '⚠ تنظیمات در این مرورگر ذخیره نمی‌شوند',
       storageWarningBody: 'این مرورگر ذخیره‌سازی محلی را مسدود کرده است (حالت خصوصی / ناشناس، قاب جاسازی‌شده، یا ذخیره‌سازی خاموش)، پس هر تغییری اینجا بدهید با بارگذاری دوباره صفحه از بین می‌رود — حتی اگر به نظر برسد ذخیره شده است. میزگرد را در یک زبانه معمولی مرورگر روی همین دستگاه باز کنید.',
       storageOk: '✓ بررسی ذخیره‌سازی موفق بود — تنظیماتی که در این مرورگر ذخیره می‌شوند بعد از بارگذاری دوباره هم اینجا خواهند بود.',
@@ -2467,6 +2486,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       openSettingsKeys: 'Ouvrir les réglages',
       composerHint: 'Entrée pour envoyer · Maj+Entrée pour une nouvelle ligne · les clés restent dans votre navigateur',
       settings: 'Réglages', closeSettings: 'Fermer les réglages', closeLibrary: 'Fermer la bibliothèque',
+      tabChats: 'Discussions', tabLibrary: 'Bibliothèque', tabSettings: 'Réglages', setGroupProfile: 'Profil', setGroupPrefs: 'Préférences', setGroupAppearance: 'Apparence', setGroupAbout: 'À propos', accountGuest: 'Invité', privacyShort: 'Les discussions et les réglages restent dans ce navigateur.',
       storageWarningTitle: '⚠ Les réglages ne sont PAS enregistrés dans ce navigateur',
       storageWarningBody: 'Ce navigateur bloque le stockage local (mode privé / navigation privée, cadre intégré, ou stockage désactivé), donc tout ce que vous changez ici disparaîtra au rechargement de la page — même si cela semble enregistré. Ouvrez Table ronde dans un onglet normal du navigateur sur cet appareil.',
       storageOk: '✓ Vérification du stockage réussie — les réglages enregistrés dans ce navigateur seront toujours là après un rechargement.',
@@ -3057,6 +3077,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   }
 
   function openLibrary() {
+    setTabVisual('library');
     renderLibrary();
     if (els.libraryDrawer) { els.libraryDrawer.classList.add('open'); els.libraryDrawer.setAttribute('aria-hidden', 'false'); }
     if (els.libraryScrim) els.libraryScrim.hidden = false;
@@ -3065,7 +3086,48 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   function closeLibrary() {
     if (els.libraryDrawer) { els.libraryDrawer.classList.remove('open'); els.libraryDrawer.setAttribute('aria-hidden', 'true'); }
     if (els.libraryScrim) els.libraryScrim.hidden = true;
+    setTabVisual('chats');
     if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) && (!els.accountDrawer || !els.accountDrawer.classList.contains('open'))) document.body.style.overflow = '';
+  }
+
+  // Bottom tab bar: Chats / Library / Settings. The tab pill only reflects
+  // where you are; the real open/close happens in the drawer functions.
+  function setTabVisual(tab) {
+    document.querySelectorAll('.tab').forEach((b) => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('is-active', on);
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  function setTab(tab) {
+    if (tab === 'library') { closeSettings(); openLibrary(); return; }
+    if (tab === 'settings') { closeLibrary(); closeIdeas(); closeAccount(); openSettings(); return; }
+    closeLibrary(); closeSettings(); closeIdeas(); closeAccount();
+    setTabVisual('chats');
+  }
+
+  // Settings > Profile card: shows the signed-in account, or the guest profile.
+  function renderSettingsProfile() {
+    const nameEl = document.getElementById('settingsWhoName');
+    const emailEl = document.getElementById('settingsWhoEmail');
+    const picEl = document.getElementById('settingsPicPreview');
+    const logoutBtn = document.getElementById('btnLogoutSettings');
+    if (logoutBtn) logoutBtn.hidden = !accountUser;
+    if (nameEl) nameEl.textContent = accountUser ? accountUser.name : displayName();
+    if (emailEl) emailEl.textContent = accountUser ? accountUser.email : t('accountGuest');
+    if (picEl) {
+      const pic = accountUser ? accountUser.profilePicture : displayPicture();
+      if (pic) picEl.innerHTML = `<img src="${escapeHtml(pic)}" alt="" />`;
+      else picEl.textContent = ((accountUser ? accountUser.name : displayName()).trim()[0] || 'D').toUpperCase();
+    }
+  }
+  function renderTopAvatar() {
+    const btn = document.getElementById('btnAccount');
+    if (!btn) return;
+    const pic = accountUser ? accountUser.profilePicture : displayPicture();
+    if (pic) btn.innerHTML = `<img src="${escapeHtml(pic)}" alt="" />`;
+    else btn.textContent = ((accountUser ? accountUser.name : displayName()).trim()[0] || 'D').toUpperCase();
   }
 
   /* ---------------- Ideas feed — shared, Reddit-style ----------------
@@ -3424,6 +3486,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       adminSection.hidden = !isAdmin;
       if (isAdmin) loadAdminUsers();
     }
+    renderSettingsProfile();
+    renderTopAvatar();
   }
   /* ---- Admin: see every account, ban / unban ----
      Banning is two taps on purpose, so nobody gets banned by
@@ -4043,6 +4107,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     } else {
       el.textContent = (displayName().trim()[0] || 'D').toUpperCase();
     }
+    renderTopAvatar();
   }
 
   function buildMessageDom(msg) {
@@ -5075,7 +5140,7 @@ ${langRule}`;
       ],
     },
     guide: {
-      desc: '<strong>Guide Me:</strong> Pick one AI above and ask a question — it won\'t just hand you the answer. It will show you <strong>how to get the answer yourself</strong>: numbered steps, the method to use, hints, what to search for, and how to check your result. This mode has its own separate chat.',
+      desc: '',
       title: 'Don\'t just tell me — show me how',
       lede: 'Ask anything and your chosen AI acts as a guide, not an answer machine. It breaks the question down, gives you a step-by-step plan, hints and search ideas, then invites you to try the first step — so you reach the answer yourself and actually learn it.',
       placeholder: 'Message {AI}…',
@@ -5088,7 +5153,7 @@ ${langRule}`;
       ],
     },
     sources: {
-      desc: '<strong>Source Finder:</strong> Ask any question and get <strong>website recommendations</strong> back — the AI won\'t answer it itself, it will <strong>summarise why each website is good</strong> for it instead. All kid &amp; adult friendly, with <strong>no Wikipedia and no Reddit</strong>, ever. Pick which AI searches and who it\'s for. This mode has its own separate chat.',
+      desc: '',
       title: 'Good websites, and why they\'re good',
       lede: 'Type a question like "Why do volcanoes erupt?" and your chosen AI will recommend 5–6 real websites for it — and for each one, write a short summary of why it\'s a good website: who runs it, why it\'s trustworthy, and what you\'ll find there. It won\'t answer the question itself — the websites do that. Wikipedia and Reddit are filtered out automatically.',
       placeholder: 'Ask a question — e.g. Why do volcanoes erupt?',
@@ -5480,32 +5545,27 @@ ${langRule}`;
       : tf('toastNewStarted', { mode: MODE_LABEL(settings.mode) }));
   }
   function newChat() {
-    // New chat SAVES the old chat to the Library first, then starts a
-    // fresh chat in ONLY the current mode — the other modes' separate
-    // chats are left exactly as they were. Nothing is lost: the old
-    // chat stays saved in the Library until the user deletes it there.
     if (running) { toast(t('toastWaitFirst')); return; }
     if (messages.length === 0) { toast(tf('toastAlreadyFresh', { mode: MODE_LABEL(settings.mode) })); return; }
     const btn = els.btnNewChat;
+    if (!btn) { startFreshChat(); return; }
+    const isFab = btn.classList.contains('fab');
     if (btn.dataset.confirming === '1') {
       delete btn.dataset.confirming;
-      const span = btn.querySelector('span');
-      if (span) span.textContent = t('newChat');
+      btn.classList.remove('confirming');
       startFreshChat();
     } else {
       btn.dataset.confirming = '1';
-      const span = btn.querySelector('span');
-      if (span) span.textContent = t('newChatConfirm');
+      btn.classList.add('confirming');
+      if (isFab) toast(t('newChatConfirm'));
       setTimeout(() => {
         if (btn.dataset.confirming === '1') {
           delete btn.dataset.confirming;
-          const s = btn.querySelector('span');
-          if (s) s.textContent = t('newChat');
+          btn.classList.remove('confirming');
         }
       }, 3000);
     }
   }
-
   function exportChat() {
     if (!messages.length) { toast(tf('toastNothingExport', { mode: MODE_LABEL(settings.mode) })); return; }
     const md = transcriptMarkdown(settings.mode, messages, tf('exportTitle', { mode: MODE_LABEL(settings.mode) }));
@@ -5663,8 +5723,10 @@ ${langRule}`;
   }
 
   function openSettings() {
+    setTabVisual('settings');
     checkStorage();
     loadSettingsIntoDom();
+    renderSettingsProfile();
     els.settingsDrawer.classList.add('open');
     els.settingsDrawer.setAttribute('aria-hidden', 'false');
     els.drawerScrim.hidden = false;
@@ -5684,6 +5746,7 @@ ${langRule}`;
     els.settingsDrawer.classList.remove('open');
     els.settingsDrawer.setAttribute('aria-hidden', 'true');
     els.drawerScrim.hidden = true;
+    setTabVisual('chats');
     if ((!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) && (!els.accountDrawer || !els.accountDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
@@ -5716,7 +5779,6 @@ ${langRule}`;
     if (els.btnSettings) els.btnSettings.addEventListener('click', openSettings);
     els.btnCloseSettings.addEventListener('click', closeSettings);
     els.drawerScrim.addEventListener('click', closeSettings);
-    els.btnOpenSettingsFromEmpty.addEventListener('click', openSettings);
     if (els.btnTestKeys) els.btnTestKeys.addEventListener('click', testKeys);
     // Settings jump nav: each pill scrolls its section into view
     // inside the drawer, and the footer Done button just closes.
@@ -5842,47 +5904,18 @@ ${langRule}`;
       });
     });
 
-    // Slim sticky navbar: it stays pinned at the top and never hides.
-    // Click the bar itself, the brand, or the Menu pill and the menu
-    // expands in place — mode tabs, mode options, New chat / Export,
-    // and a big Settings shortcut. Click again (or press Escape) to
-    // collapse it back to the slim bar.
-    let navExpanded = false;
-    const setNavExpanded = (open) => {
-      navExpanded = open;
-      if (els.topNav) els.topNav.classList.toggle('expanded', open);
-      if (els.navPanel) {
-        els.navPanel.setAttribute('aria-hidden', String(!open));
-        try { els.navPanel.inert = !open; } catch (e) { /* inert unsupported — visibility CSS still applies */ }
-      }
-      if (els.btnNavToggle) {
-        els.btnNavToggle.setAttribute('aria-expanded', String(open));
-        els.btnNavToggle.setAttribute('aria-label', open ? t('closeMenu') : t('openMenu'));
-      }
-      if (els.btnNavMenu) els.btnNavMenu.setAttribute('aria-expanded', String(open));
-    };
-    const toggleNav = () => setNavExpanded(!navExpanded);
-    if (els.btnNavToggle) els.btnNavToggle.addEventListener('click', toggleNav);
-    if (els.btnNavMenu) els.btnNavMenu.addEventListener('click', toggleNav);
-    if (els.btnSettingsPanel) els.btnSettingsPanel.addEventListener('click', openSettings);
-    const navRow = document.getElementById('navBarRow');
-    if (navRow) navRow.addEventListener('click', (e) => {
-      // Clicking anywhere else on the slim bar toggles the menu too;
-      // clicks on its own buttons (brand, hamburger) keep their own
-      // job and don't double-toggle.
-      if (!e.target.closest('button')) toggleNav();
-    });
-    setNavExpanded(false);
-
-    // Quick bar: switch modes, open Ideas, or start a new chat
-    // without opening the menu.
-    document.querySelectorAll('.quick-tab').forEach(btn => {
-      btn.addEventListener('click', () => { setNavExpanded(false); setMode(btn.dataset.mode); });
+    // Bottom tab bar + Settings account actions.
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
     });
     const btnQuickIdeas = document.getElementById('btnQuickIdeas');
-    if (btnQuickIdeas) btnQuickIdeas.addEventListener('click', () => { setNavExpanded(false); openIdeas(); });
-    const btnQuickNewChat = document.getElementById('btnQuickNewChat');
-    if (btnQuickNewChat) btnQuickNewChat.addEventListener('click', () => { setNavExpanded(false); newChat(); });
+    if (btnQuickIdeas) btnQuickIdeas.addEventListener('click', openIdeas);
+    const btnOpenAccountSettings = document.getElementById('btnOpenAccountSettings');
+    if (btnOpenAccountSettings) btnOpenAccountSettings.addEventListener('click', openAccount);
+    const btnLogoutSettings = document.getElementById('btnLogoutSettings');
+    if (btnLogoutSettings) btnLogoutSettings.addEventListener('click', logoutAccount);
+
+
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -5892,7 +5925,6 @@ ${langRule}`;
       else if (els.ideasDrawer && els.ideasDrawer.classList.contains('open')) closeIdeas();
       else if (els.accountDrawer && els.accountDrawer.classList.contains('open')) closeAccount();
       else if (els.libraryDrawer && els.libraryDrawer.classList.contains('open')) closeLibrary();
-      else if (navExpanded) setNavExpanded(false);
     });
 
     els.input.addEventListener('keydown', (e) => {
