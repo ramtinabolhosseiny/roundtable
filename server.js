@@ -20,6 +20,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const { Readable } = require('node:stream');
 
@@ -71,6 +72,150 @@ function rateLimit(req, res, next) {
   }
   next();
 }
+
+/* ------------------------------------------------------------------ */
+/* Ideas feed — a shared, Reddit-style board that replaces the old   */
+/* mailto Feedback. Ideas live on the server so every visitor sees   */
+/* the same feed. Stored in memory and persisted to data/ideas.json  */
+/* (the data/ folder is git-ignored — ideas are user content, not    */
+/* code). Request bodies are never logged.                            */
+/* ------------------------------------------------------------------ */
+const IDEAS_FILE = path.join(__dirname, 'data', 'ideas.json');
+const IDEAS_MAX = 200;
+
+function ideaCounts(idea) {
+  let likes = 0;
+  let dislikes = 0;
+  for (const v of Object.values(idea.votes || {})) {
+    if (v === 1) likes += 1;
+    else if (v === -1) dislikes += 1;
+  }
+  return { likes, dislikes };
+}
+
+function ideaScore(idea) {
+  const { likes, dislikes } = ideaCounts(idea);
+  return likes - dislikes;
+}
+
+function publicIdea(idea, voterId) {
+  const { likes, dislikes } = ideaCounts(idea);
+  return {
+    id: idea.id,
+    title: idea.title,
+    text: idea.text,
+    author: idea.author,
+    createdAt: idea.createdAt,
+    likes,
+    dislikes,
+    score: likes - dislikes,
+    myVote: voterId && idea.votes ? (idea.votes[voterId] || 0) : 0,
+    comments: (idea.comments || []).map((c) => ({ id: c.id, author: c.author, text: c.text, createdAt: c.createdAt })),
+  };
+}
+
+let ideas = [];
+try {
+  const parsed = JSON.parse(fs.readFileSync(IDEAS_FILE, 'utf8'));
+  if (Array.isArray(parsed)) {
+    ideas = parsed.filter((i) => i && typeof i.id === 'string' && typeof i.title === 'string');
+  }
+} catch (e) { /* no saved ideas yet — start empty */ }
+
+let ideasSave = Promise.resolve();
+function saveIdeas() {
+  const snapshot = JSON.stringify(ideas);
+  ideasSave = ideasSave
+    .then(() => fs.promises.mkdir(path.join(__dirname, 'data'), { recursive: true }))
+    .then(() => fs.promises.writeFile(IDEAS_FILE, snapshot, 'utf8'))
+    .catch(() => {});
+  return ideasSave;
+}
+
+function cleanStr(v, max) {
+  return typeof v === 'string' ? v.trim().slice(0, max) : '';
+}
+
+function newIdeaId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+app.get('/api/ideas', rateLimit, (req, res) => {
+  const voterId = typeof req.query.voterId === 'string' ? req.query.voterId.slice(0, 100) : '';
+  const sort = req.query.sort === 'new' ? 'new' : 'top';
+  const list = ideas.map((i) => publicIdea(i, voterId));
+  list.sort((a, b) => (sort === 'new' ? b.createdAt - a.createdAt : (b.score - a.score) || (b.createdAt - a.createdAt)));
+  return res.json({ ideas: list });
+});
+
+app.post('/api/ideas', rateLimit, (req, res) => {
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+  const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
+  const author = cleanStr(req.body.author, 60) || 'Someone';
+  if (!title || !text || title.length > 120 || text.length > 2000) {
+    return res.status(400).json({ error: { message: 'An idea needs a title (1–120 chars) and text (1–2000 chars).', code: 'bad_request' } });
+  }
+  const idea = { id: newIdeaId(), title, text, author, createdAt: Date.now(), votes: {}, comments: [] };
+  ideas.push(idea);
+  while (ideas.length > IDEAS_MAX) {
+    // Drop the lowest-scored, oldest idea first.
+    let worst = 0;
+    for (let i = 1; i < ideas.length; i += 1) {
+      if (ideaScore(ideas[i]) < ideaScore(ideas[worst])
+        || (ideaScore(ideas[i]) === ideaScore(ideas[worst]) && ideas[i].createdAt < ideas[worst].createdAt)) {
+        worst = i;
+      }
+    }
+    ideas.splice(worst, 1);
+  }
+  saveIdeas();
+  return res.status(201).json({ idea: publicIdea(idea, '') });
+});
+
+app.post('/api/ideas/:id/vote', rateLimit, (req, res) => {
+  const idea = ideas.find((i) => i.id === req.params.id);
+  if (!idea) {
+    return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
+  }
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  const voterId = cleanStr(req.body.voterId, 100);
+  const vote = req.body.vote;
+  if (!voterId || (vote !== 1 && vote !== -1 && vote !== 0)) {
+    return res.status(400).json({ error: { message: 'Vote must be 1, -1 or 0, with a voter id.', code: 'bad_request' } });
+  }
+  idea.votes = idea.votes || {};
+  // Voting the same way again removes the vote; the opposite switches it.
+  if (vote === 0 || idea.votes[voterId] === vote) delete idea.votes[voterId];
+  else idea.votes[voterId] = vote;
+  saveIdeas();
+  const { likes, dislikes } = ideaCounts(idea);
+  return res.json({ id: idea.id, likes, dislikes, score: likes - dislikes, myVote: idea.votes[voterId] || 0 });
+});
+
+app.post('/api/ideas/:id/comments', rateLimit, (req, res) => {
+  const idea = ideas.find((i) => i.id === req.params.id);
+  if (!idea) {
+    return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
+  }
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
+  const author = cleanStr(req.body.author, 60) || 'Someone';
+  if (!text || text.length > 1000) {
+    return res.status(400).json({ error: { message: 'A comment needs text (1–1000 chars).', code: 'bad_request' } });
+  }
+  const comment = { id: newIdeaId(), author, text, createdAt: Date.now() };
+  idea.comments = idea.comments || [];
+  idea.comments.push(comment);
+  saveIdeas();
+  return res.status(201).json({ comment });
+});
 
 /* ------------------------------------------------------------------ */
 /* Status / health                                                     */

@@ -3,6 +3,9 @@
 .env.local
 .env.*.local
 
+# Ideas feed content — user posts, not code.
+data/
+
 # Dependencies
 node_modules/
 
