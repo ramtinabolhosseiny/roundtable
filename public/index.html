@@ -1200,6 +1200,14 @@ a, button, input, textarea, select {
 .idea-comment .idea-meta { display: block; }
 .idea-comment-form { display: flex; flex-direction: column; gap: var(--space-2); }
 .idea-comment-form textarea { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); width: 100%; min-height: 56px; resize: vertical; }
+.idea-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.idea-action-btn { background: none; border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; cursor: pointer; padding: 3px 10px; }
+.idea-action-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.idea-action-btn.danger-armed { color: var(--error); border-color: var(--error); background: var(--error-tint); }
+.idea-edit-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.idea-edit-form input, .idea-edit-form textarea { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); font-size: var(--text-sm); width: 100%; color: var(--text); }
+.idea-edit-form textarea { min-height: 80px; resize: vertical; }
+.idea-edit-actions { display: flex; gap: var(--space-2); }
 .ideas-empty { font-size: var(--text-sm); color: var(--text-muted); text-align: center; padding: var(--space-4) 0; }
 
 /* Settings auto-speak toggle row */
@@ -2091,6 +2099,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ideasPosted: 'Idea posted ✓', ideasCommentPosted: 'Comment added ✓',
       ideasLoadFailed: 'Couldn’t load the ideas — try again.', ideasVoteFailed: 'Vote didn’t go through — try again.',
       ideasScore: 'Score: {n}',
+      ideasEdit: 'Edit', ideasDelete: 'Delete', ideasDeleteConfirm: 'Are you sure? Tap again to delete',
+      ideasSave: 'Save', ideasCancel: 'Cancel', ideasEdited: 'Idea updated ✓', ideasDeleted: 'Idea deleted ✓',
+      ideasEditFailed: 'Couldn’t save your changes — try again.', ideasDeleteFailed: 'Couldn’t delete that idea — try again.',
       account: 'Account', accountHeading: '👤 Account', closeAccount: 'Close account', accountAria: 'Account — sign up or log in',
       accountIntro: 'Create an account to keep your name and profile picture on every device you sign in on. Guests can still use the whole site without signing in.',
       accountSignup: 'Sign up', accountLogin: 'Log in', accountName: 'Your name', accountEmail: 'Email', accountPassword: 'Password',
@@ -2255,6 +2266,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ideasPosted: 'ایده فرستاده شد ✓', ideasCommentPosted: 'نظر اضافه شد ✓',
       ideasLoadFailed: 'ایده‌ها بارگیری نشدند — دوباره امتحان کنید.', ideasVoteFailed: 'رأی ثبت نشد — دوباره امتحان کنید.',
       ideasScore: 'امتیاز: {n}',
+      ideasEdit: 'ویرایش', ideasDelete: 'حذف', ideasDeleteConfirm: 'مطمئنید؟ دوباره بزنید تا حذف شود',
+      ideasSave: 'ذخیره', ideasCancel: 'لغو', ideasEdited: 'ایده به‌روز شد ✓', ideasDeleted: 'ایده حذف شد ✓',
+      ideasEditFailed: 'تغییرات ذخیره نشدند — دوباره امتحان کنید.', ideasDeleteFailed: 'ایده حذف نشد — دوباره امتحان کنید.',
       account: 'حساب کاربری', accountHeading: '👤 حساب کاربری', closeAccount: 'بستن حساب کاربری', accountAria: 'حساب کاربری — ثبت‌نام یا ورود',
       accountIntro: 'حساب بسازید تا نام و عکس پروفایلتان در هر دستگاهی که وارد می‌شوید همراهتان باشد. بدون ورود هم می‌توانید از کل سایت استفاده کنید.',
       accountSignup: 'ثبت‌نام', accountLogin: 'ورود', accountName: 'نام شما', accountEmail: 'ایمیل', accountPassword: 'رمز عبور',
@@ -2419,6 +2433,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ideasPosted: 'Idée publiée ✓', ideasCommentPosted: 'Commentaire ajouté ✓',
       ideasLoadFailed: 'Impossible de charger les idées — réessayez.', ideasVoteFailed: 'Le vote n’a pas abouti — réessayez.',
       ideasScore: 'Score : {n}',
+      ideasEdit: 'Modifier', ideasDelete: 'Supprimer', ideasDeleteConfirm: 'Vous êtes sûr ? Touchez à nouveau pour supprimer',
+      ideasSave: 'Enregistrer', ideasCancel: 'Annuler', ideasEdited: 'Idée mise à jour ✓', ideasDeleted: 'Idée supprimée ✓',
+      ideasEditFailed: 'Impossible d’enregistrer vos modifications — réessayez.', ideasDeleteFailed: 'Impossible de supprimer cette idée — réessayez.',
       account: 'Compte', accountHeading: '👤 Compte', closeAccount: 'Fermer le compte', accountAria: 'Compte — créer un compte ou se connecter',
       accountIntro: 'Créez un compte pour garder votre nom et votre photo de profil sur tous les appareils où vous vous connectez. Les invités peuvent utiliser tout le site sans se connecter.',
       accountSignup: 'Créer un compte', accountLogin: 'Se connecter', accountName: 'Votre nom', accountEmail: 'E-mail', accountPassword: 'Mot de passe',
@@ -2998,7 +3015,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       if (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) { stopIdeasPolling(); return; }
       if (document.visibilityState !== 'visible') return;
       const active = document.activeElement;
-      if (active && active.matches && active.matches('[data-comment-text]')) return; // typing a comment — skip this round
+      if (active && active.matches && active.matches('[data-comment-text], [data-edit-title], [data-edit-text]')) return; // typing a comment or an edit — skip this round
       loadIdeas();
     }, 8000);
   }
@@ -3007,21 +3024,27 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   }
   async function loadIdeas() {
     const status = document.getElementById('ideasStatus');
-    // Keep open comment sections and draft comments across refreshes.
+    // Keep open comment sections, draft comments and open edit forms
+    // across refreshes, so a live update never wipes what you type.
     const openIds = new Set(ideasList.filter((i) => i._commentsOpen).map((i) => i.id));
     const drafts = {};
+    const edits = {};
     document.querySelectorAll('#ideasList .idea-card').forEach((card) => {
       const ta = card.querySelector('[data-comment-text]');
       if (ta && ta.value) drafts[card.dataset.ideaId] = ta.value;
+      const et = card.querySelector('[data-edit-title]');
+      const ex = card.querySelector('[data-edit-text]');
+      if (et || ex) edits[card.dataset.ideaId] = { title: et ? et.value : '', text: ex ? ex.value : '' };
     });
     try {
-      const res = await fetch('/api/ideas?voterId=' + encodeURIComponent(getVoterId()) + '&sort=' + ideasSort, { cache: 'no-store' });
+      const res = await fetch('/api/ideas?voterId=' + encodeURIComponent(getVoterId()) + '&sort=' + ideasSort, { cache: 'no-store', headers: authHeaders() });
       if (!res.ok) throw new Error('load failed');
       const data = await res.json();
       ideasList = Array.isArray(data.ideas) ? data.ideas : [];
       ideasList.forEach((idea) => {
         if (openIds.has(idea.id)) idea._commentsOpen = true;
         if (drafts[idea.id]) idea._draft = drafts[idea.id];
+        if (edits[idea.id]) { idea._editing = true; idea._editTitle = edits[idea.id].title; idea._editText = edits[idea.id].text; }
       });
       if (status) status.textContent = '';
     } catch (e) {
@@ -3034,11 +3057,14 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     const listEl = document.getElementById('ideasList');
     const emptyEl = document.getElementById('ideasEmpty');
     if (!listEl) return;
-    // Never wipe a comment you are typing when the list re-renders.
+    // Never wipe a comment or an edit you are typing when the list re-renders.
     listEl.querySelectorAll('.idea-card').forEach((card) => {
       const ta = card.querySelector('[data-comment-text]');
       const idea = ideasList.find((i) => i.id === card.dataset.ideaId);
       if (ta && idea) idea._draft = ta.value;
+      const et = card.querySelector('[data-edit-title]');
+      const ex = card.querySelector('[data-edit-text]');
+      if (idea && (et || ex)) { idea._editing = true; if (et) idea._editTitle = et.value; if (ex) idea._editText = ex.value; }
     });
     if (!ideasList.length) {
       listEl.innerHTML = '';
@@ -3049,10 +3075,22 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     listEl.innerHTML = ideasList.map((idea) => {
       const comments = idea.comments || [];
       const open = !!idea._commentsOpen;
+      const editing = !!idea._editing;
       return `<article class="idea-card" data-idea-id="${escapeHtml(idea.id)}">
-        <div class="idea-title">${escapeHtml(idea.title)}</div>
-        <div class="idea-text">${escapeHtml(idea.text)}</div>
+        ${editing ? `<div class="idea-edit-form">
+          <input type="text" data-edit-title maxlength="120" value="${escapeHtml(idea._editTitle !== undefined ? idea._editTitle : idea.title)}" />
+          <textarea data-edit-text rows="4" maxlength="2000">${escapeHtml(idea._editText !== undefined ? idea._editText : idea.text)}</textarea>
+          <div class="idea-edit-actions">
+            <button type="button" class="btn btn-ghost" data-save-edit="1" style="border:1px solid var(--border-strong)">${escapeHtml(t('ideasSave'))}</button>
+            <button type="button" class="btn btn-ghost" data-cancel-edit="1">${escapeHtml(t('ideasCancel'))}</button>
+          </div>
+        </div>` : `<div class="idea-title">${escapeHtml(idea.title)}</div>
+        <div class="idea-text">${escapeHtml(idea.text)}</div>`}
         <div class="idea-meta">${escapeHtml(idea.author)} · ${escapeHtml(fmtIdeaDate(idea.createdAt))}</div>
+        ${(idea.canEdit || idea.canDelete) ? `<div class="idea-actions">
+          ${idea.canEdit ? `<button type="button" class="idea-action-btn" data-edit-idea="1">${escapeHtml(t('ideasEdit'))}</button>` : ''}
+          ${idea.canDelete ? `<button type="button" class="idea-action-btn ${idea._deleteArmed ? 'danger-armed' : ''}" data-delete-idea="1">${escapeHtml(t(idea._deleteArmed ? 'ideasDeleteConfirm' : 'ideasDelete'))}</button>` : ''}
+        </div>` : ''}
         <div class="idea-votes">
           <button type="button" class="vote-btn ${idea.myVote === 1 ? 'active-like' : ''}" data-vote="1" aria-pressed="${idea.myVote === 1}">👍 ${idea.likes}</button>
           <button type="button" class="vote-btn ${idea.myVote === -1 ? 'active-dislike' : ''}" data-vote="-1" aria-pressed="${idea.myVote === -1}">👎 ${idea.dislikes}</button>
@@ -3073,6 +3111,24 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       card.querySelectorAll('[data-vote]').forEach((btn) => {
         btn.addEventListener('click', () => voteIdea(id, Number(btn.dataset.vote)));
       });
+      const editBtn = card.querySelector('[data-edit-idea]');
+      if (editBtn) editBtn.addEventListener('click', () => {
+        const idea = ideasList.find((i) => i.id === id);
+        if (idea) { idea._editing = true; idea._editTitle = idea.title; idea._editText = idea.text; renderIdeas(); }
+      });
+      const saveBtn = card.querySelector('[data-save-edit]');
+      if (saveBtn) saveBtn.addEventListener('click', () => {
+        const et = card.querySelector('[data-edit-title]');
+        const ex = card.querySelector('[data-edit-text]');
+        saveIdeaEdit(id, et ? et.value : '', ex ? ex.value : '');
+      });
+      const cancelBtn = card.querySelector('[data-cancel-edit]');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => {
+        const idea = ideasList.find((i) => i.id === id);
+        if (idea) { idea._editing = false; idea._editTitle = undefined; idea._editText = undefined; renderIdeas(); }
+      });
+      const delBtn = card.querySelector('[data-delete-idea]');
+      if (delBtn) delBtn.addEventListener('click', () => deleteIdea(id));
       const toggle = card.querySelector('[data-toggle-comments]');
       if (toggle) toggle.addEventListener('click', () => {
         const idea = ideasList.find((i) => i.id === id);
@@ -3118,6 +3174,56 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       toast(t('ideasCommentPosted'));
     } catch (e) { toast(t('ideasLoadFailed')); }
   }
+  /* Edit an idea in place, and delete one — only the person who
+     posted it (or an admin) ever sees those buttons. Deleting is
+     two taps: the first arms the button for 5 seconds, only the
+     second tap actually deletes, so nobody is deleted by accident. */
+  async function saveIdeaEdit(id, title, text) {
+    const cleanTitle = String(title || '').trim();
+    const cleanText = String(text || '').trim();
+    if (!cleanTitle || !cleanText) { toast(t('ideasPostEmpty')); return; }
+    try {
+      const res = await fetch('/api/ideas/' + encodeURIComponent(id), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ title: cleanTitle, text: cleanText, voterId: getVoterId() }),
+      });
+      if (!res.ok) throw new Error('edit failed');
+      const data = await res.json();
+      const idea = ideasList.find((i) => i.id === id);
+      if (idea && data.idea) {
+        idea.title = data.idea.title; idea.text = data.idea.text;
+        idea._editing = false; idea._editTitle = undefined; idea._editText = undefined;
+      }
+      renderIdeas();
+      toast(t('ideasEdited'));
+    } catch (e) { toast(t('ideasEditFailed')); }
+  }
+  let deleteArmTimer = null;
+  async function deleteIdea(id) {
+    const idea = ideasList.find((i) => i.id === id);
+    if (!idea) return;
+    if (!idea._deleteArmed) {
+      // First tap: arm the button, ask "are you sure?" for 5 seconds.
+      idea._deleteArmed = true;
+      renderIdeas();
+      if (deleteArmTimer) clearTimeout(deleteArmTimer);
+      deleteArmTimer = setTimeout(() => {
+        const still = ideasList.find((i) => i.id === id);
+        if (still && still._deleteArmed) { still._deleteArmed = false; renderIdeas(); }
+      }, 5000);
+      return;
+    }
+    try {
+      const res = await fetch('/api/ideas/' + encodeURIComponent(id), {
+        method: 'DELETE', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ voterId: getVoterId() }),
+      });
+      if (!res.ok) throw new Error('delete failed');
+      ideasList = ideasList.filter((i) => i.id !== id);
+      renderIdeas();
+      toast(t('ideasDeleted'));
+    } catch (e) { toast(t('ideasDeleteFailed')); }
+  }
   async function submitIdea(e) {
     if (e) e.preventDefault();
     const titleEl = document.getElementById('ideaTitle');
@@ -3132,8 +3238,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     if (errEl) errEl.hidden = true;
     try {
       const res = await fetch('/api/ideas', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, text, author: ideasAuthor() }),
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ title, text, author: ideasAuthor(), voterId: getVoterId() }),
       });
       if (!res.ok) throw new Error('post failed');
       if (titleEl) titleEl.value = '';

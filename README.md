@@ -157,7 +157,9 @@ better fit for long streamed answers.
   per IP) only slows abuse down.
 - The Ideas feed is shared: ideas, votes and comments are stored on the
   server so every visitor sees the same feed. Votes are keyed by a random id
-  stored in each visitor's browser.
+  stored in each visitor's browser. An idea can be edited or deleted only
+  by the person who posted it (account, or that browser id for a guest)
+  or by an admin (PATCH / DELETE /api/ideas/:id).
 - Accounts are optional: visitors can sign up with an email + password
   (POST /api/auth/signup, /api/auth/login, /api/auth/me, /api/auth/profile,
   /api/auth/logout). Passwords are hashed with scrypt (random salt per
