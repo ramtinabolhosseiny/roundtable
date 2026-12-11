@@ -1150,6 +1150,20 @@ a, button, input, textarea, select {
 .account-error { color: var(--error); font-weight: 600; font-size: var(--text-sm); }
 .account-error:empty { display: none; }
 
+/* ============ Admin — manage accounts ============ */
+.admin-users { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.admin-users h3 { font-size: var(--text-base); margin: 0 0 4px; }
+.admin-users-intro { font-size: var(--text-sm); color: var(--text-muted); margin: 0 0 var(--space-3); }
+.admin-user-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+.admin-user-row:first-of-type { border-top: none; }
+.admin-user-info { flex: 1; min-width: 0; }
+.admin-user-name { font-weight: 700; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.admin-user-email { font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
+.banned-badge { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--error); color: #fff; font-size: var(--text-xs); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.ban-btn { flex-shrink: 0; min-height: 40px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--error); font-weight: 700; font-size: var(--text-sm); cursor: pointer; }
+.ban-btn.unban { color: var(--text); }
+.ban-btn.confirming { background: var(--error); color: #fff; border-color: var(--error); }
+
 /* ============ Ideas feed ============ */
 .ideas-intro { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.55; }
 .ideas-form { display: flex; flex-direction: column; }
@@ -1876,6 +1890,14 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center; min-height:48px"><span data-i18n="accountSaveChanges">Save changes</span></button>
           </form>
           <button class="btn btn-ghost" id="btnLogout" type="button" style="width:100%; justify-content:center; min-height:48px; margin-top:12px"><span data-i18n="accountLogout">Log out</span></button>
+
+          <!-- Admin only: every account, with ban / unban -->
+          <div class="admin-users" id="adminUsersSection" hidden>
+            <h3 data-i18n="adminUsersTitle">Manage accounts</h3>
+            <p class="admin-users-intro" data-i18n="adminUsersIntro">Every account on Roundtable. Only admins can see this.</p>
+            <div id="adminUsersList"></div>
+            <p class="account-error" id="adminUsersError" role="alert"></p>
+          </div>
         </div>
       </div>
     </aside>
@@ -2075,6 +2097,11 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountErrBadEmail: 'Enter a valid email address.', accountErrBadPassword: 'Password must be at least 8 characters.', accountErrBadName: 'Name must be 1–60 characters.',
       accountErrEmailTaken: 'An account with that email already exists — try logging in.', accountErrBadLogin: 'Wrong email or password — try again.',
       accountErrRateLimited: 'Too many attempts — wait a while and try again.', accountErrBadPicture: 'Profile picture must be an image under 500 KB.', accountErrGeneric: 'Something went wrong — try again.',
+      accountErrBanned: 'This account has been banned.',
+      adminUsersTitle: 'Manage accounts', adminUsersIntro: 'Every account on Roundtable. Only admins can see this.',
+      adminUsersEmpty: 'No accounts yet.', adminBan: 'Ban', adminUnban: 'Unban', adminBanned: 'Banned',
+      adminBanConfirm: 'Are you sure? Tap again to ban', adminBannedToast: 'Account banned', adminUnbannedToast: 'Account unbanned',
+      adminUsersLoadFailed: 'Couldn’t load the accounts — try again.', adminBanFailed: 'That didn’t work — try again.',
       cropTitle: 'Choose your profile picture', cropHelp: 'Drag the photo to pick your favourite part — the square is what everyone will see.', cropZoom: 'Zoom', cropUse: 'Use this part', cropCancel: 'Cancel', cropPreview: 'Preview', cropPicTooBig: 'That picture is over 10 MB — pick a smaller one.', cropNotImage: 'That file is not a picture — pick an image file.',
       chooseMode: 'Choose a mode', modesLabel: 'Modes', openMenu: 'Open menu', closeMenu: 'Close menu',
       libraryBtnTitle: 'Open your Library — saved chats', participants: 'Participants',
@@ -2233,6 +2260,11 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountErrBadEmail: 'یک ایمیل معتبر وارد کنید.', accountErrBadPassword: 'رمز عبور باید حداقل ۸ کاراکتر باشد.', accountErrBadName: 'نام باید ۱ تا ۶۰ کاراکتر باشد.',
       accountErrEmailTaken: 'با این ایمیل حسابی ساخته شده — وارد شوید.', accountErrBadLogin: 'ایمیل یا رمز عبور اشتباه است — دوباره تلاش کنید.',
       accountErrRateLimited: 'تلاش‌های زیادی بود — کمی صبر کنید و دوباره تلاش کنید.', accountErrBadPicture: 'عکس پروفایل باید یک تصویر کمتر از ۵۰۰ کیلوبایت باشد.', accountErrGeneric: 'مشکلی پیش آمد — دوباره تلاش کنید.',
+      accountErrBanned: 'این حساب مسدود شده است.',
+      adminUsersTitle: 'مدیریت حساب‌ها', adminUsersIntro: 'همه حساب‌های راندتیبل. فقط مدیرها می‌توانند این را ببینند.',
+      adminUsersEmpty: 'هنوز حسابی نیست.', adminBan: 'مسدود کردن', adminUnban: 'رفع مسدودیت', adminBanned: 'مسدود',
+      adminBanConfirm: 'مطمئنید؟ دوباره بزنید تا مسدود شود', adminBannedToast: 'حساب مسدود شد', adminUnbannedToast: 'مسدودیت حساب برداشته شد',
+      adminUsersLoadFailed: 'حساب‌ها بارگذاری نشدند — دوباره تلاش کنید.', adminBanFailed: 'انجام نشد — دوباره تلاش کنید.',
       cropTitle: 'عکس پروفایل خود را انتخاب کنید', cropHelp: 'عکس را بکشید تا قسمت موردعلاقه‌تان را انتخاب کنید — مربع همان چیزی است که همه می‌بینند.', cropZoom: 'بزرگنمایی', cropUse: 'استفاده از این قسمت', cropCancel: 'لغو', cropPreview: 'پیش‌نمایش', cropPicTooBig: 'این عکس بیش از ۱۰ مگابایت است — عکس کوچک‌تری انتخاب کنید.', cropNotImage: 'این فایل عکس نیست — یک فایل تصویری انتخاب کنید.',
       chooseMode: 'یک حالت انتخاب کنید', modesLabel: 'حالت‌ها', openMenu: 'باز کردن منو', closeMenu: 'بستن منو',
       libraryBtnTitle: 'کتابخانه را باز کنید — گفت‌وگوهای ذخیره‌شده', participants: 'شرکت‌کنندگان',
@@ -2391,6 +2423,11 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountErrBadEmail: 'Entrez une adresse e-mail valide.', accountErrBadPassword: 'Le mot de passe doit contenir au moins 8 caractères.', accountErrBadName: 'Le nom doit contenir de 1 à 60 caractères.',
       accountErrEmailTaken: 'Un compte existe déjà avec cet e-mail — connectez-vous.', accountErrBadLogin: 'E-mail ou mot de passe incorrect — réessayez.',
       accountErrRateLimited: 'Trop de tentatives — attendez un peu et réessayez.', accountErrBadPicture: 'La photo de profil doit être une image de moins de 500 Ko.', accountErrGeneric: 'Un problème est survenu — réessayez.',
+      accountErrBanned: 'Ce compte a été banni.',
+      adminUsersTitle: 'Gérer les comptes', adminUsersIntro: 'Tous les comptes de Roundtable. Seuls les admins peuvent voir ceci.',
+      adminUsersEmpty: 'Aucun compte pour l’instant.', adminBan: 'Bannir', adminUnban: 'Débannir', adminBanned: 'Banni',
+      adminBanConfirm: 'Vous êtes sûr ? Touchez à nouveau pour bannir', adminBannedToast: 'Compte banni', adminUnbannedToast: 'Compte débanni',
+      adminUsersLoadFailed: 'Impossible de charger les comptes — réessayez.', adminBanFailed: 'Ça n’a pas marché — réessayez.',
       cropTitle: 'Choisissez votre photo de profil', cropHelp: 'Faites glisser la photo pour choisir votre partie préférée — le carré est ce que tout le monde verra.', cropZoom: 'Zoom', cropUse: 'Utiliser cette partie', cropCancel: 'Annuler', cropPreview: 'Aperçu', cropPicTooBig: 'Cette photo dépasse 10 Mo — choisissez-en une plus petite.', cropNotImage: 'Ce fichier n’est pas une image — choisissez un fichier image.',
       chooseMode: 'Choisir un mode', modesLabel: 'Modes', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
       libraryBtnTitle: 'Ouvrir votre Bibliothèque — discussions enregistrées', participants: 'Participants',
@@ -3090,7 +3127,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     const map = {
       bad_email: 'accountErrBadEmail', bad_password: 'accountErrBadPassword', bad_name: 'accountErrBadName',
       email_taken: 'accountErrEmailTaken', bad_login: 'accountErrBadLogin', rate_limited: 'accountErrRateLimited',
-      bad_picture: 'accountErrBadPicture',
+      bad_picture: 'accountErrBadPicture', account_banned: 'accountErrBanned',
     };
     return t(map[code] || 'accountErrGeneric');
   }
@@ -3134,6 +3171,96 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     }
     renderProfilePicPreview();
     renderSeatChips();
+    // Admin only: the account list lives in the Account drawer.
+    const adminSection = document.getElementById('adminUsersSection');
+    if (adminSection) {
+      const isAdmin = loggedIn && !!accountUser.isAdmin;
+      adminSection.hidden = !isAdmin;
+      if (isAdmin) loadAdminUsers();
+    }
+  }
+  /* ---- Admin: see every account, ban / unban ----
+     Banning is two taps on purpose, so nobody gets banned by
+     accident: the first tap turns the button into "Are you sure?
+     Tap again to ban" for a few seconds, and only the second tap
+     actually bans. Unbanning is a single tap. Banning also logs
+     the person out immediately (the server deletes their sessions). */
+  let adminUsersList = [];
+  async function loadAdminUsers() {
+    const listEl = document.getElementById('adminUsersList');
+    const errEl = document.getElementById('adminUsersError');
+    if (!listEl || !accountUser || !accountUser.isAdmin) return;
+    if (errEl) errEl.textContent = '';
+    try {
+      const res = await fetch('/api/admin/users', { headers: authHeaders(), cache: 'no-store' });
+      const data = await authJson(res);
+      if (!res.ok) throw new Error((data.error && data.error.code) || 'generic');
+      adminUsersList = Array.isArray(data.users) ? data.users : [];
+      renderAdminUsers();
+    } catch (e) {
+      adminUsersList = [];
+      if (listEl) listEl.innerHTML = '';
+      if (errEl) errEl.textContent = t('adminUsersLoadFailed');
+    }
+  }
+  function renderAdminUsers() {
+    const listEl = document.getElementById('adminUsersList');
+    if (!listEl) return;
+    if (!adminUsersList.length) {
+      listEl.innerHTML = `<p class="admin-users-intro">${escapeHtml(t('adminUsersEmpty'))}</p>`;
+      return;
+    }
+    listEl.innerHTML = adminUsersList.map((u) => {
+      const isSelf = accountUser && u.id === accountUser.id;
+      const canBan = !isSelf && !u.isAdmin;
+      const badges = `${u.isAdmin ? `<span class="admin-badge">${escapeHtml(t('accountAdmin'))}</span>` : ''}${u.banned ? `<span class="banned-badge">${escapeHtml(t('adminBanned'))}</span>` : ''}`;
+      const btn = canBan
+        ? `<button type="button" class="ban-btn${u.banned ? ' unban' : ''}" data-ban-user="${escapeHtml(u.id)}" data-banned="${u.banned ? '1' : '0'}">${escapeHtml(t(u.banned ? 'adminUnban' : 'adminBan'))}</button>`
+        : '';
+      return `<div class="admin-user-row">
+        <div class="admin-user-info">
+          <div class="admin-user-name">${escapeHtml(u.name)}${badges}</div>
+          <div class="admin-user-email">${escapeHtml(u.email)}</div>
+        </div>
+        ${btn}
+      </div>`;
+    }).join('');
+    listEl.querySelectorAll('[data-ban-user]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.banUser;
+        const currentlyBanned = btn.dataset.banned === '1';
+        if (!currentlyBanned && !btn.classList.contains('confirming')) {
+          // First tap: arm the confirmation, don't ban yet.
+          btn.classList.add('confirming');
+          btn.textContent = t('adminBanConfirm');
+          setTimeout(() => {
+            if (btn.isConnected) {
+              btn.classList.remove('confirming');
+              btn.textContent = t('adminBan');
+            }
+          }, 5000);
+          return;
+        }
+        setUserBanned(id, !currentlyBanned);
+      });
+    });
+  }
+  async function setUserBanned(id, banned) {
+    const errEl = document.getElementById('adminUsersError');
+    if (errEl) errEl.textContent = '';
+    try {
+      const res = await fetch('/api/admin/users/' + encodeURIComponent(id) + '/ban', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ banned }),
+      });
+      const data = await authJson(res);
+      if (!res.ok) throw new Error((data.error && data.error.code) || 'generic');
+      toast(t(banned ? 'adminBannedToast' : 'adminUnbannedToast'));
+      await loadAdminUsers();
+    } catch (e) {
+      if (errEl) errEl.textContent = t('adminBanFailed');
+    }
   }
   async function restoreAuth() {
     if (!authToken) return;
