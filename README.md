@@ -156,16 +156,35 @@ better fit for long streamed answers.
   ask the AIs questions on your quota. The built-in rate limit (120/min
   per IP) only slows abuse down.
 - The Ideas feed is shared: ideas, votes and comments are stored on the
-  server (in memory, persisted to `data/ideas.json`, which is git-ignored)
-  so every visitor sees the same feed. Votes are keyed by a random id
+  server so every visitor sees the same feed. Votes are keyed by a random id
   stored in each visitor's browser.
 - Accounts are optional: visitors can sign up with an email + password
   (POST /api/auth/signup, /api/auth/login, /api/auth/me, /api/auth/profile,
   /api/auth/logout). Passwords are hashed with scrypt (random salt per
   user) and never stored or returned; sessions are random tokens valid
   30 days. A signed-in account's name and profile picture follow the
-  person across devices. Users are stored in memory + `data/users.json`
-  (git-ignored). **Warning: on Render's free plan the filesystem is
-  ephemeral — accounts in data/users.json can be lost on a redeploy or
-  instance restart. A real database is needed before accounts can be
-  promised as permanent.**
+  person across devices.
+
+## Database — so accounts and ideas survive deploys
+
+On Render's free plan the server filesystem is ephemeral: without a
+database, a redeploy wipes `data/users.json` and `data/ideas.json`,
+deleting every account and idea. So the server supports Postgres:
+
+- Set `DATABASE_URL` (and optionally `ADMIN_EMAILS`, a comma-separated
+  list of admin emails) as environment variables in the Render dashboard.
+  On Render: **New + → PostgreSQL**, free plan, then copy its
+  "External Database URL" into the web service's `DATABASE_URL`.
+  The server creates the tables itself on startup (`users`, `sessions`,
+  `ideas`, `idea_votes`, `idea_comments`).
+- With `DATABASE_URL` set, accounts, sessions and ideas live in Postgres
+  and survive deploys and restarts. If Postgres cannot be reached at
+  startup, the server logs the error and exits instead of silently
+  falling back to files — the silent fallback is exactly how accounts
+  used to get lost.
+- Without `DATABASE_URL` (local development), the server keeps the old
+  behaviour: accounts and ideas in memory + `data/*.json` files.
+- Admins: any account whose email is in `ADMIN_EMAILS` gets `isAdmin`
+  (set at sign up, synced on log in / me) and an "Admin" badge next to
+  their name in the Account drawer. The badge is only a label — there
+  is no separate admin panel or moderation yet.

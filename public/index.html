@@ -1145,6 +1145,7 @@ a, button, input, textarea, select {
 .account-form input:focus { border-color: var(--director-bright); outline: none; box-shadow: 0 0 0 3px var(--director-tint); }
 .account-who { display: flex; align-items: center; gap: 12px; margin: var(--space-3) 0; }
 .account-who-name { font-weight: 700; font-size: var(--text-base); }
+.admin-badge { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f5c542; color: #1c1913; font-size: var(--text-xs); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .account-who-email { font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
 .account-error { color: var(--error); font-weight: 600; font-size: var(--text-sm); }
 .account-error:empty { display: none; }
@@ -1851,7 +1852,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
           <div class="account-who">
             <div class="profile-pic-preview" id="accountPicPreview" aria-hidden="true">D</div>
             <div>
-              <div class="account-who-name" id="accountWhoName"></div>
+              <div class="account-who-name"><span id="accountWhoName"></span> <span class="admin-badge" id="accountAdminBadge" data-i18n="accountAdmin" hidden>Admin</span></div>
               <div class="account-who-email" id="accountWhoEmail"></div>
             </div>
           </div>
@@ -2068,7 +2069,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountIntro: 'Create an account to keep your name and profile picture on every device you sign in on. Guests can still use the whole site without signing in.',
       accountSignup: 'Sign up', accountLogin: 'Log in', accountName: 'Your name', accountEmail: 'Email', accountPassword: 'Password',
       accountNamePh: 'What should the AIs call you?', accountEmailPh: 'you@example.com', accountPasswordPh: 'At least 8 characters', accountLoginPasswordPh: 'Your password',
-      accountCreateBtn: 'Create account', accountLoginBtn: 'Log in', accountLogout: 'Log out', accountSaveChanges: 'Save changes',
+      accountCreateBtn: 'Create account', accountLoginBtn: 'Log in', accountLogout: 'Log out', accountSaveChanges: 'Save changes', accountAdmin: 'Admin',
       accountPicHelp: 'Your name and picture are saved with your account, so they follow you to any device you sign in on.',
       accountSignedUp: 'Account created — welcome! ✓', accountLoggedIn: 'Logged in ✓', accountLoggedOut: 'Logged out', accountProfileSaved: 'Profile saved ✓',
       accountErrBadEmail: 'Enter a valid email address.', accountErrBadPassword: 'Password must be at least 8 characters.', accountErrBadName: 'Name must be 1–60 characters.',
@@ -2226,7 +2227,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountIntro: 'حساب بسازید تا نام و عکس پروفایلتان در هر دستگاهی که وارد می‌شوید همراهتان باشد. بدون ورود هم می‌توانید از کل سایت استفاده کنید.',
       accountSignup: 'ثبت‌نام', accountLogin: 'ورود', accountName: 'نام شما', accountEmail: 'ایمیل', accountPassword: 'رمز عبور',
       accountNamePh: 'هوش مصنوعی شما را با چه نامی صدا کند؟', accountEmailPh: 'you@example.com', accountPasswordPh: 'حداقل ۸ کاراکتر', accountLoginPasswordPh: 'رمز عبور شما',
-      accountCreateBtn: 'ساخت حساب', accountLoginBtn: 'ورود', accountLogout: 'خروج', accountSaveChanges: 'ذخیره تغییرات',
+      accountCreateBtn: 'ساخت حساب', accountLoginBtn: 'ورود', accountLogout: 'خروج', accountSaveChanges: 'ذخیره تغییرات', accountAdmin: 'مدیر',
       accountPicHelp: 'نام و عکس شما با حسابتان ذخیره می‌شود، پس در هر دستگاهی که وارد می‌شوید همراهتان است.',
       accountSignedUp: 'حساب ساخته شد — خوش آمدید! ✓', accountLoggedIn: 'وارد شدید ✓', accountLoggedOut: 'خارج شدید', accountProfileSaved: 'پروفایل ذخیره شد ✓',
       accountErrBadEmail: 'یک ایمیل معتبر وارد کنید.', accountErrBadPassword: 'رمز عبور باید حداقل ۸ کاراکتر باشد.', accountErrBadName: 'نام باید ۱ تا ۶۰ کاراکتر باشد.',
@@ -2384,7 +2385,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountIntro: 'Créez un compte pour garder votre nom et votre photo de profil sur tous les appareils où vous vous connectez. Les invités peuvent utiliser tout le site sans se connecter.',
       accountSignup: 'Créer un compte', accountLogin: 'Se connecter', accountName: 'Votre nom', accountEmail: 'E-mail', accountPassword: 'Mot de passe',
       accountNamePh: 'Comment les IA doivent-elles vous appeler ?', accountEmailPh: 'vous@exemple.com', accountPasswordPh: 'Au moins 8 caractères', accountLoginPasswordPh: 'Votre mot de passe',
-      accountCreateBtn: 'Créer un compte', accountLoginBtn: 'Se connecter', accountLogout: 'Se déconnecter', accountSaveChanges: 'Enregistrer',
+      accountCreateBtn: 'Créer un compte', accountLoginBtn: 'Se connecter', accountLogout: 'Se déconnecter', accountSaveChanges: 'Enregistrer', accountAdmin: 'Admin',
       accountPicHelp: 'Votre nom et votre photo sont enregistrés avec votre compte, ils vous suivent sur tous les appareils où vous vous connectez.',
       accountSignedUp: 'Compte créé — bienvenue ! ✓', accountLoggedIn: 'Connecté ✓', accountLoggedOut: 'Déconnecté', accountProfileSaved: 'Profil enregistré ✓',
       accountErrBadEmail: 'Entrez une adresse e-mail valide.', accountErrBadPassword: 'Le mot de passe doit contenir au moins 8 caractères.', accountErrBadName: 'Le nom doit contenir de 1 à 60 caractères.',
@@ -3115,6 +3116,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       const nameInput = document.getElementById('accountProfileName');
       const picEl = document.getElementById('accountPicPreview');
       if (nameEl) nameEl.textContent = accountUser.name;
+      const badgeEl = document.getElementById('accountAdminBadge');
+      if (badgeEl) badgeEl.hidden = !accountUser.isAdmin;
       if (emailEl) emailEl.textContent = accountUser.email;
       if (nameInput) nameInput.value = accountUser.name;
       if (picEl) {
