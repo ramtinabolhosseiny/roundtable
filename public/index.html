@@ -207,8 +207,8 @@ a, button, input, textarea, select {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 52px;
-  padding: 4px 6px 4px 8px;
+  min-height: 40px;
+  padding: 2px 4px 2px 6px;
   cursor: pointer;
 }
 .nav-panel {
@@ -239,24 +239,24 @@ a, button, input, textarea, select {
   gap: var(--space-3);
 }
 
-/* ---- Navbar pieces: brand toggle, actions, expanded-menu action row ---- */
+/* ---- Navbar pieces: brand toggle, menu button, expanded-menu action row ----
+   The slim bar holds only the logo, the name, and one hamburger button. */
 .nav-toggle {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  min-height: 44px;
+  min-height: 34px;
   text-align: left;
-  padding: 4px 6px;
+  padding: 2px 4px;
   border-radius: var(--radius-md);
 }
 .nav-toggle:hover .nav-title { color: var(--director); }
 .nav-dots { display: flex; gap: 4px; flex-shrink: 0; }
 .nav-dots .dot { width: 9px; height: 9px; }
 /* Official Roundtable logo mark — two speech bubbles forming the round table */
-.nav-logo { width: 34px; height: 34px; flex-shrink: 0; display: block; }
+.nav-logo { width: 26px; height: 26px; flex-shrink: 0; display: block; }
 .empty-logo { width: 64px; height: 64px; display: block; }
-.nav-brand { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .nav-title {
   font-family: var(--font-display);
   font-weight: 700;
@@ -264,37 +264,22 @@ a, button, input, textarea, select {
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
-.nav-subtitle {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.nav-chevron {
-  width: 18px; height: 18px;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.navbar.expanded .nav-chevron { transform: rotate(180deg); }
 
-.navbar-actions { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
-.navbar-actions .btn { min-height: 36px; }
-.navbar-actions .btn-icon { width: 36px; padding-inline: 6px; }
-.navbar-actions .btn svg { width: 16px; height: 16px; }
-
-/* The labelled Menu pill: the obvious way to open/close the menu. */
+/* The hamburger button: the only other thing in the slim bar. */
 .btn-menu {
+  margin-left: auto;
+  flex-shrink: 0;
   border: 1px solid var(--border-strong);
   background: var(--surface-2);
   color: var(--text);
   border-radius: var(--radius-full);
-  padding: 4px 12px;
+  padding: 4px 8px;
+  min-height: 32px;
   font-weight: 700;
   box-shadow: var(--shadow-sm);
 }
 .btn-menu:hover { background: var(--surface-offset); border-color: var(--text-faint); }
+.btn-menu svg { width: 18px; height: 18px; }
 
 .nav-actions-row {
   display: flex;
@@ -308,9 +293,8 @@ a, button, input, textarea, select {
 .nav-actions-note { font-size: var(--text-xs); color: var(--text-muted); margin-left: auto; }
 
 /* ============ Seat status chips (API-key status lights) ============
-   Desktop: they live in the slim navbar row. Phones: the slim-bar copy
-   is hidden (see the 640px block) and the same chips show only inside
-   the expanded menu panel, so they never crowd the Roundtable name. */
+   They live only inside the expanded menu panel, never in the slim
+   bar, so nothing crowds the Roundtable name. */
 .seats {
   display: flex;
   gap: var(--space-2);
@@ -319,10 +303,9 @@ a, button, input, textarea, select {
   justify-content: flex-end;
 }
 
-/* The panel copy: a labelled row at the top of the expanded menu.
-   Hidden on desktop, where the slim bar already shows the chips. */
+/* The panel copy: a labelled row at the top of the expanded menu. */
 .panel-seats-row {
-  display: none;
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
@@ -1272,34 +1255,25 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
 
 /* ============ Responsive ============ */
 @media (max-width: 640px) {
-  .nav-subtitle { display: none; }
-  /* On phones the API-key seat lights leave the slim bar entirely —
-     they show only inside the expanded menu panel (below), so nothing
-     crowds, wraps over, or truncates the Roundtable name. */
-  .navbar-row .seats { display: none !important; }
-  .panel-seats-row { display: flex; }
+  /* The seat lights live only inside the expanded menu panel, so
+     nothing crowds, wraps over, or truncates the Roundtable name. */
   .seats-panel .seat-chip { padding: 3px 9px; }
   .seats-panel .seat-label { display: inline; }
   /* The brand gets first claim on the slim bar: the name never
-     shrinks, wraps, or ellipsises, and the actions sit after it. */
+     shrinks, wraps, or ellipsises, and the menu button sits after it. */
   .navbar-row { flex-wrap: nowrap; gap: 4px; padding-inline: 6px 4px; }
   .nav-toggle { flex: 0 0 auto; gap: 6px; padding-inline: 4px; }
-  .nav-brand, .nav-title { flex-shrink: 0; }
+  .nav-title { flex-shrink: 0; }
   .nav-dots { gap: 3px; }
   .nav-dots .dot { width: 8px; height: 8px; }
-  .navbar-actions { margin-left: auto; min-width: 0; }
   .nav-actions-note { display: none; }
   .btn span { display: none; }
   .btn-icon span { display: none; }
   .btn-primary span { display: inline; }
-  /* Menu controls keep their words on phones — the menu is how you
-     reach modes and Settings, so its labels never collapse to icons. */
-  .btn-menu span { display: inline; }
-  .btn-menu { min-height: 36px; }
+  .btn-menu { min-height: 32px; }
   .nav-panel .btn span { display: inline; }
   /* Drawer buttons (Library Save / New chat, Settings) keep labels too. */
   .drawer .btn span { display: inline; }
-  #btnLibrary span { display: none; }
   .btn:not(.btn-icon) { padding-inline: var(--space-2); }
   .empty-state { padding-top: var(--space-4); }
   .drawer { width: 100vw; }
@@ -1314,13 +1288,10 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   .toast.show { transform: translate(-50%, 0); }
 }
 
-/* Very narrow phones: shrink the logo mark a little (never the name)
-   and tighten the action buttons so “Roundtable” still fits whole. */
+/* Very narrow phones: the slim bar is just logo + name + hamburger,
+   so “Roundtable” still fits whole. */
 @media (max-width: 380px) {
-  .nav-logo { width: 28px; height: 28px; }
   .btn-menu { padding-inline: 8px; }
-  .navbar-actions .btn-icon { width: 32px; }
-  .navbar-actions { gap: 0; }
 }
 
 </style>
@@ -1331,34 +1302,18 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     <header class="navbar" id="topNav">
       <div class="navbar-row" id="navBarRow" title="Open the menu">
         <button type="button" class="nav-toggle" id="btnNavToggle" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu">
-          <img class="nav-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSb3VuZHRhYmxlIGxvZ28gbWFyayI+CiAgPCEtLSBSb3VuZHRhYmxlIG1hcms6IGEgcm91bmQgdGFibGUgZm9ybWVkIGJ5IHR3byBzcGVlY2ggYnViYmxlcyBmYWNpbmcgZWFjaCBvdGhlci4KICAgICAgIExlZnQgdm9pY2U6IGJyaWdodCB0ZWFsLiBSaWdodCB2b2ljZTogZGVlcCB0ZWFsLiBUaGUgZW1wdHkgY2VudHJlIGlzIHRoZSB0YWJsZS4gLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPgogICAgPHBhdGggZD0iTTEwMCAzNiBBNjQgNjQgMCAwIDAgMTAwIDE2NCIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjIwIi8+CiAgICA8cGF0aCBkPSJNMTAwIDM2IEE2NCA2NCAwIDAgMSAxMDAgMTY0IiBzdHJva2U9IiMxQjdBOEMiIHN0cm9rZS13aWR0aD0iMjAiLz4KICA8L2c+CiAgPHBvbHlnb24gcG9pbnRzPSIxNCwxMDAgMzIsODYgMzIsMTE0IiBmaWxsPSIjMjVDMkI0Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxODYsMTAwIDE2OCw4NiAxNjgsMTE0IiBmaWxsPSIjMUI3QThDIi8+Cjwvc3ZnPgo=" alt="" width="34" height="34" aria-hidden="true" />
-          <span class="nav-brand">
-            <span class="nav-title">Roundtable</span>
-            <span class="nav-subtitle" id="navModeLabel">Roundtable · both AIs</span>
-          </span>
-          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <img class="nav-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJSb3VuZHRhYmxlIGxvZ28gbWFyayI+CiAgPCEtLSBSb3VuZHRhYmxlIG1hcms6IGEgcm91bmQgdGFibGUgZm9ybWVkIGJ5IHR3byBzcGVlY2ggYnViYmxlcyBmYWNpbmcgZWFjaCBvdGhlci4KICAgICAgIExlZnQgdm9pY2U6IGJyaWdodCB0ZWFsLiBSaWdodCB2b2ljZTogZGVlcCB0ZWFsLiBUaGUgZW1wdHkgY2VudHJlIGlzIHRoZSB0YWJsZS4gLS0+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiPgogICAgPHBhdGggZD0iTTEwMCAzNiBBNjQgNjQgMCAwIDAgMTAwIDE2NCIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjIwIi8+CiAgICA8cGF0aCBkPSJNMTAwIDM2IEE2NCA2NCAwIDAgMSAxMDAgMTY0IiBzdHJva2U9IiMxQjdBOEMiIHN0cm9rZS13aWR0aD0iMjAiLz4KICA8L2c+CiAgPHBvbHlnb24gcG9pbnRzPSIxNCwxMDAgMzIsODYgMzIsMTE0IiBmaWxsPSIjMjVDMkI0Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSIxODYsMTAwIDE2OCw4NiAxNjgsMTE0IiBmaWxsPSIjMUI3QThDIi8+Cjwvc3ZnPgo=" alt="" width="26" height="26" aria-hidden="true" />
+          <span class="nav-title">Roundtable</span>
         </button>
-        <div class="seats" id="seatChips" aria-label="Participants"></div>
-        <div class="navbar-actions">
-          <button type="button" class="btn btn-ghost" id="btnLibrary" data-testid="button-library" title="Open your Library — saved chats" aria-haspopup="dialog" style="border:1px solid var(--border); background:var(--surface-2); border-radius:999px; padding:4px 10px; font-weight:700">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span data-i18n="library">Library</span><em class="lib-count" id="libCountTop" hidden>0</em>
-          </button>
-          <button type="button" class="btn btn-menu" id="btnNavMenu" aria-expanded="false" aria-controls="navPanel" title="Open or close the menu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            <span data-i18n="menu">Menu</span>
-          </button>
-        <button class="btn btn-icon btn-ghost" id="btnTheme" data-testid="button-theme" aria-label="Switch to light mode" title="Toggle theme"></button>
-        <button class="btn btn-icon btn-ghost" id="btnSettings" data-testid="button-settings" aria-label="Open settings" aria-haspopup="dialog" title="Settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button type="button" class="btn btn-menu" id="btnNavMenu" aria-expanded="false" aria-controls="navPanel" title="Open or close the menu" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        </div>
       </div>
 
       <div class="nav-panel" id="navPanel" aria-hidden="true">
       <div class="nav-panel-inner">
       <div class="nav-panel-content">
-    <!-- On phones the API-key seat lights live here, not in the slim bar -->
+    <!-- The API-key seat lights live here, in the expanded menu -->
     <div class="panel-seats-row" id="panelSeatsRow">
       <span class="opt-label" data-i18n="participants">Participants</span>
       <div class="seats seats-panel" id="seatChipsPanel" aria-label="Participants"></div>
@@ -1443,6 +1398,9 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         <button class="btn btn-ghost" id="btnAccount" data-testid="button-account" title="Account">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span data-i18n="account">Account</span>
+        </button>
+        <button class="btn btn-ghost" id="btnTheme" data-testid="button-theme" aria-label="Switch to light mode" title="Toggle theme">
+          <span data-i18n="themeToggle">Theme</span>
         </button>
         <button class="btn btn-primary" id="btnSettingsPanel" data-testid="button-settings-panel" title="Open Settings — API keys, models, personas, voices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -2032,7 +1990,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     en: {
       docTitle: 'Roundtable — Group Chat · Guide Me · Source Finder',
       menu: 'Menu', library: 'Library', newChat: 'New chat', saveChat: 'Save chat', export: 'Export',
-      settingsAndKeys: 'Settings & API keys', navNote: 'Models, personas & voices live in Settings — API keys are managed on the server.',
+      settingsAndKeys: 'Settings & API keys', themeToggle: 'Theme', navNote: 'Models, personas & voices live in Settings — API keys are managed on the server.',
       language: 'Language', appLanguage: 'App language',
       languageNote: 'Choose the language for the whole app — the menus, buttons and settings, and the language Perplexity and Gemini answer in. Farsi also switches the page to right-to-left, and Speak uses a voice for the chosen language.',
       languageHelp: 'Saved with your other settings in this browser. Answers already on screen stay as they are — new answers come in the language you pick.',
@@ -2127,7 +2085,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       cardFallbackWhy: 'A trusted, family-friendly pick for this question — tap to open and explore what it offers.',
       cardFooter: '✓ Checked: {n} link{s} • Wikipedia & Reddit filtered out • Each card summarises why that website is good',
       noVoices: 'No voices detected in this browser',
-      navSubRoundtable: 'Roundtable · both AIs', navSubGuide: 'Guide Me · {ai}', navSubSources: 'Source Finder · {ai}',
+      
       guideHintText: '🧭 Guide Me with {ai} — separate Guide chat • You get steps to find the answer, not just the answer',
       sourcesHintText: '🔗 Source Finder with {ai} • For {aud} • No Wikipedia / Reddit',
       guideHintRight: 'Try a step, reply with what you get, get the next hint',
@@ -2199,7 +2157,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     fa: {
       docTitle: 'میزگرد — گفت‌وگوی گروهی · راهنمای من · منبع‌یاب',
       menu: 'منو', library: 'کتابخانه', newChat: 'گفت‌وگوی جدید', saveChat: 'ذخیره گفت‌وگو', export: 'خروجی گرفتن',
-      settingsAndKeys: 'تنظیمات و کلیدهای API', navNote: 'مدل‌ها، شخصیت‌ها و صداها در تنظیمات هستند — کلیدهای API روی سرور مدیریت می‌شوند.',
+      settingsAndKeys: 'تنظیمات و کلیدهای API', themeToggle: 'تم', navNote: 'مدل‌ها، شخصیت‌ها و صداها در تنظیمات هستند — کلیدهای API روی سرور مدیریت می‌شوند.',
       language: 'زبان', appLanguage: 'زبان برنامه',
       languageNote: 'زبان کل برنامه را انتخاب کنید — منوها، دکمه‌ها و تنظیمات، و زبانی که پرپلکسیتی و جمینی با آن جواب می‌دهند. فارسی صفحه را راست‌به‌چپ هم می‌کند و «خواندن با صدا» از صدای همان زبان استفاده می‌کند.',
       languageHelp: 'همراه بقیه تنظیمات در همین مرورگر ذخیره می‌شود. جواب‌هایی که الان روی صفحه هستند همان‌طور می‌مانند — جواب‌های جدید به زبانی می‌آیند که انتخاب می‌کنید.',
@@ -2294,7 +2252,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       cardFallbackWhy: 'یک انتخاب قابل اعتماد و مناسب خانواده برای این سؤال — بزنید تا باز شود و ببینید چه چیزهایی دارد.',
       cardFooter: '✓ بررسی شد: {n} پیوند • ویکی‌پدیا و ردیت حذف شدند • هر کارت خلاصه می‌کند چرا آن وب‌سایت خوب است',
       noVoices: 'صدایی در این مرورگر پیدا نشد',
-      navSubRoundtable: 'میزگرد · هر دو هوش مصنوعی', navSubGuide: 'راهنمای من · {ai}', navSubSources: 'منبع‌یاب · {ai}',
+      
       guideHintText: '🧭 راهنمای من با {ai} — گفت‌وگوی جداگانه راهنما • قدم‌هایی برای رسیدن به جواب می‌گیرید، نه فقط خود جواب',
       sourcesHintText: '🔗 منبع‌یاب با {ai} • برای {aud} • بدون ویکی‌پدیا / ردیت',
       guideHintRight: 'یک قدم را امتحان کنید، جواب بدهید چه به دست آوردید، راهنمایی بعدی را بگیرید',
@@ -2366,7 +2324,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     fr: {
       docTitle: 'Table ronde — Discussion de groupe · Guide-moi · Chercheur de sources',
       menu: 'Menu', library: 'Bibliothèque', newChat: 'Nouvelle discussion', saveChat: 'Enregistrer la discussion', export: 'Exporter',
-      settingsAndKeys: 'Réglages et clés API', navNote: 'Les modèles, personas et voix se trouvent dans les Réglages — les clés API sont gérées sur le serveur.',
+      settingsAndKeys: 'Réglages et clés API', themeToggle: 'Thème', navNote: 'Les modèles, personas et voix se trouvent dans les Réglages — les clés API sont gérées sur le serveur.',
       language: 'Langue', appLanguage: 'Langue de l’application',
       languageNote: 'Choisissez la langue de toute l’application — les menus, boutons et réglages, et la langue dans laquelle Perplexity et Gemini répondent. Le farsi met aussi la page en droite-à-gauche, et la lecture à voix haute utilise une voix de la langue choisie.',
       languageHelp: 'Enregistré avec vos autres réglages dans ce navigateur. Les réponses déjà à l’écran restent telles quelles — les nouvelles réponses arrivent dans la langue choisie.',
@@ -2461,7 +2419,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       cardFallbackWhy: 'Un choix fiable et adapté aux familles pour cette question — touchez pour l’ouvrir et découvrir ce qu’il propose.',
       cardFooter: '✓ Vérifié : {n} lien{s} • Wikipedia et Reddit filtrés • Chaque carte résume pourquoi ce site est bon',
       noVoices: 'Aucune voix détectée dans ce navigateur',
-      navSubRoundtable: 'Table ronde · les deux IA', navSubGuide: 'Guide-moi · {ai}', navSubSources: 'Chercheur de sources · {ai}',
+      
       guideHintText: '🧭 Guide-moi avec {ai} — discussion Guide séparée • Vous recevez les étapes pour trouver la réponse, pas seulement la réponse',
       sourcesHintText: '🔗 Chercheur de sources avec {ai} • Pour {aud} • Ni Wikipedia / Reddit',
       guideHintRight: 'Essayez une étape, répondez avec ce que vous obtenez, recevez l’indice suivant',
@@ -2561,7 +2519,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     navPanel: $('#navPanel'),
     btnNavToggle: $('#btnNavToggle'),
     btnNavMenu: $('#btnNavMenu'),
-    navModeLabel: $('#navModeLabel'),
     btnSettingsPanel: $('#btnSettingsPanel'),
     chatScroll: $('#chatScroll'),
     messageList: $('#messageList'),
@@ -4193,9 +4150,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     const chipsHtml = chips.map((c) =>
       `<span class="seat-chip ${c.ready ? 'ready' : ''}" data-seat="${c.id}" title="${c.ready ? escapeHtml(t('seatConnected')) : escapeHtml(t('seatNoKey'))}">` +
       `<span class="status-dot" aria-hidden="true"></span><span class="seat-label">${escapeHtml(c.label)}</span></span>`).join('');
-    // Same chips in two homes: the slim bar (desktop) and the expanded
-    // menu panel (the only place they show on phones). CSS picks which
-    // copy is visible, so both stay in sync here.
+    // The chips live only in the expanded menu panel now.
     if (els.seatChips) els.seatChips.innerHTML = chipsHtml;
     if (els.seatChipsPanel) els.seatChipsPanel.innerHTML = chipsHtml;
   }
@@ -5125,9 +5080,6 @@ ${langRule}`;
     $('#optGuide').hidden = mode !== 'guide';
     $('#optSources').hidden = mode !== 'sources';
     if (els.modeDesc) els.modeDesc.innerHTML = modeCopy()[mode].desc;
-    if (els.navModeLabel) els.navModeLabel.textContent = mode === 'roundtable'
-      ? t('navSubRoundtable')
-      : mode === 'guide' ? tf('navSubGuide', { ai: SEATS[settings.guideAi].name }) : tf('navSubSources', { ai: SEATS[settings.sourceAi].name });
 
     // pickers
     document.querySelectorAll('#guidePicker button').forEach(b => {
@@ -5427,10 +5379,13 @@ ${langRule}`;
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
     const dark = theme === 'dark';
+    if (!els.btnTheme) return;
     els.btnTheme.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
-    els.btnTheme.innerHTML = dark
+    const icon = dark
       ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
       : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    // The Theme button lives in the expanded menu with a text label.
+    els.btnTheme.innerHTML = icon + `<span>${escapeHtml(t('themeToggle'))}</span>`;
   }
 
   function toggleTheme() {
@@ -5619,8 +5574,8 @@ ${langRule}`;
     els.btnStop.addEventListener('click', stopGenerating);
     els.btnNewChat.addEventListener('click', newChat);
     els.btnExport.addEventListener('click', exportChat);
-    els.btnTheme.addEventListener('click', toggleTheme);
-    els.btnSettings.addEventListener('click', openSettings);
+    if (els.btnTheme) els.btnTheme.addEventListener('click', toggleTheme);
+    if (els.btnSettings) els.btnSettings.addEventListener('click', openSettings);
     els.btnCloseSettings.addEventListener('click', closeSettings);
     els.drawerScrim.addEventListener('click', closeSettings);
     els.btnOpenSettingsFromEmpty.addEventListener('click', openSettings);
@@ -5775,9 +5730,9 @@ ${langRule}`;
     const navRow = document.getElementById('navBarRow');
     if (navRow) navRow.addEventListener('click', (e) => {
       // Clicking anywhere else on the slim bar toggles the menu too;
-      // clicks on its own buttons (Menu, theme, Settings gear) and on
-      // the seat chips keep their own job and don't double-toggle.
-      if (!e.target.closest('button') && !e.target.closest('.seats')) toggleNav();
+      // clicks on its own buttons (brand, hamburger) keep their own
+      // job and don't double-toggle.
+      if (!e.target.closest('button')) toggleNav();
     });
     setNavExpanded(false);
 
