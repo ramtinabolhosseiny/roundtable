@@ -1896,6 +1896,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
             <h3 data-i18n="adminUsersTitle">Manage accounts</h3>
             <p class="admin-users-intro" data-i18n="adminUsersIntro">Every account on Roundtable. Only admins can see this.</p>
             <div id="adminUsersList"></div>
+            <button class="btn btn-ghost" id="btnAdminBackup" type="button" style="width:100%; justify-content:center; min-height:48px; margin-top:12px"><span data-i18n="adminBackup">Download backup</span></button>
             <p class="account-error" id="adminUsersError" role="alert"></p>
           </div>
         </div>
@@ -2102,6 +2103,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       adminUsersEmpty: 'No accounts yet.', adminBan: 'Ban', adminUnban: 'Unban', adminBanned: 'Banned',
       adminBanConfirm: 'Are you sure? Tap again to ban', adminBannedToast: 'Account banned', adminUnbannedToast: 'Account unbanned',
       adminUsersLoadFailed: 'Couldn’t load the accounts — try again.', adminBanFailed: 'That didn’t work — try again.',
+      adminBackup: 'Download backup', adminBackupDownloaded: 'Backup downloaded', adminBackupFailed: 'Couldn’t download the backup — try again.',
       cropTitle: 'Choose your profile picture', cropHelp: 'Drag the photo to pick your favourite part — the square is what everyone will see.', cropZoom: 'Zoom', cropUse: 'Use this part', cropCancel: 'Cancel', cropPreview: 'Preview', cropPicTooBig: 'That picture is over 10 MB — pick a smaller one.', cropNotImage: 'That file is not a picture — pick an image file.',
       chooseMode: 'Choose a mode', modesLabel: 'Modes', openMenu: 'Open menu', closeMenu: 'Close menu',
       libraryBtnTitle: 'Open your Library — saved chats', participants: 'Participants',
@@ -2265,6 +2267,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       adminUsersEmpty: 'هنوز حسابی نیست.', adminBan: 'مسدود کردن', adminUnban: 'رفع مسدودیت', adminBanned: 'مسدود',
       adminBanConfirm: 'مطمئنید؟ دوباره بزنید تا مسدود شود', adminBannedToast: 'حساب مسدود شد', adminUnbannedToast: 'مسدودیت حساب برداشته شد',
       adminUsersLoadFailed: 'حساب‌ها بارگذاری نشدند — دوباره تلاش کنید.', adminBanFailed: 'انجام نشد — دوباره تلاش کنید.',
+      adminBackup: 'دانلود پشتیبان', adminBackupDownloaded: 'پشتیبان دانلود شد', adminBackupFailed: 'پشتیبان دانلود نشد — دوباره تلاش کنید.',
       cropTitle: 'عکس پروفایل خود را انتخاب کنید', cropHelp: 'عکس را بکشید تا قسمت موردعلاقه‌تان را انتخاب کنید — مربع همان چیزی است که همه می‌بینند.', cropZoom: 'بزرگنمایی', cropUse: 'استفاده از این قسمت', cropCancel: 'لغو', cropPreview: 'پیش‌نمایش', cropPicTooBig: 'این عکس بیش از ۱۰ مگابایت است — عکس کوچک‌تری انتخاب کنید.', cropNotImage: 'این فایل عکس نیست — یک فایل تصویری انتخاب کنید.',
       chooseMode: 'یک حالت انتخاب کنید', modesLabel: 'حالت‌ها', openMenu: 'باز کردن منو', closeMenu: 'بستن منو',
       libraryBtnTitle: 'کتابخانه را باز کنید — گفت‌وگوهای ذخیره‌شده', participants: 'شرکت‌کنندگان',
@@ -2428,6 +2431,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       adminUsersEmpty: 'Aucun compte pour l’instant.', adminBan: 'Bannir', adminUnban: 'Débannir', adminBanned: 'Banni',
       adminBanConfirm: 'Vous êtes sûr ? Touchez à nouveau pour bannir', adminBannedToast: 'Compte banni', adminUnbannedToast: 'Compte débanni',
       adminUsersLoadFailed: 'Impossible de charger les comptes — réessayez.', adminBanFailed: 'Ça n’a pas marché — réessayez.',
+      adminBackup: 'Télécharger une sauvegarde', adminBackupDownloaded: 'Sauvegarde téléchargée', adminBackupFailed: 'Impossible de télécharger la sauvegarde — réessayez.',
       cropTitle: 'Choisissez votre photo de profil', cropHelp: 'Faites glisser la photo pour choisir votre partie préférée — le carré est ce que tout le monde verra.', cropZoom: 'Zoom', cropUse: 'Utiliser cette partie', cropCancel: 'Annuler', cropPreview: 'Aperçu', cropPicTooBig: 'Cette photo dépasse 10 Mo — choisissez-en une plus petite.', cropNotImage: 'Ce fichier n’est pas une image — choisissez un fichier image.',
       chooseMode: 'Choisir un mode', modesLabel: 'Modes', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
       libraryBtnTitle: 'Ouvrir votre Bibliothèque — discussions enregistrées', participants: 'Participants',
@@ -3262,6 +3266,33 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       if (errEl) errEl.textContent = t('adminBanFailed');
     }
   }
+  /* Admin backup: download every account and idea as one JSON file,
+     so nothing is ever lost for good. Admin only. */
+  async function downloadAdminBackup() {
+    const errEl = document.getElementById('adminUsersError');
+    if (errEl) errEl.textContent = '';
+    try {
+      const res = await fetch('/api/admin/backup', { headers: authHeaders(), cache: 'no-store' });
+      if (!res.ok) throw new Error('backup failed');
+      const blob = await res.blob();
+      const cd = res.headers.get('Content-Disposition') || '';
+      const match = /filename="([^"]+)"/.exec(cd);
+      const filename = match ? match[1] : ('roundtable-backup-' + new Date().toISOString().slice(0, 10) + '.json');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast(t('adminBackupDownloaded'));
+    } catch (e) {
+      if (errEl) errEl.textContent = t('adminBackupFailed');
+    }
+  }
+  const btnAdminBackup = document.getElementById('btnAdminBackup');
+  if (btnAdminBackup) btnAdminBackup.addEventListener('click', downloadAdminBackup);
   async function restoreAuth() {
     if (!authToken) return;
     try {
