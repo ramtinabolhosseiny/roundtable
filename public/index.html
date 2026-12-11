@@ -841,6 +841,38 @@ a, button, input, textarea, select {
   overscroll-behavior: contain;
 }
 
+/* ============ Profile picture cropper ============ */
+.crop-scrim {
+  position: fixed; inset: 0;
+  background: rgba(15, 14, 12, 0.6);
+  z-index: 60;
+  backdrop-filter: blur(2px);
+}
+.crop-modal {
+  position: fixed; z-index: 61;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px); overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-5) var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-4);
+}
+.crop-modal h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; }
+.crop-modal .field-help { margin: 0; }
+.crop-stage { display: flex; justify-content: center; }
+#cropCanvas { width: 320px; max-width: 100%; height: auto; border-radius: var(--radius-md); touch-action: none; cursor: grab; display: block; }
+#cropCanvas:active { cursor: grabbing; }
+.crop-preview-row { display: flex; align-items: center; gap: var(--space-4); }
+#cropPreview { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; border: 2px solid var(--border-strong); background: var(--surface-2); }
+.crop-zoom-row { display: flex; align-items: center; gap: var(--space-3); }
+.crop-zoom-row label { font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.crop-zoom-row input[type="range"] { flex: 1; }
+.crop-actions { display: flex; gap: var(--space-3); }
+.crop-actions .btn { flex: 1; justify-content: center; min-height: 48px; }
+
 /* ---- Settings organisation: jump nav, categories, tidy cards ----
    Settings is split into numbered categories (Connect · Basics ·
    Chat & voice · Privacy). A sticky pill nav under the drawer head
@@ -1847,6 +1879,26 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       </div>
     </aside>
 
+    <!-- Profile picture cropper: pick your favourite part of a photo -->
+    <div class="crop-scrim" id="cropScrim" hidden></div>
+    <div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-label="Crop profile picture" hidden>
+      <h2 data-i18n="cropTitle">Choose your profile picture</h2>
+      <p class="field-help" data-i18n="cropHelp">Drag the photo to pick your favourite part — the square is what everyone will see.</p>
+      <div class="crop-stage"><canvas id="cropCanvas" width="360" height="360"></canvas></div>
+      <div class="crop-preview-row">
+        <canvas id="cropPreview" width="96" height="96" aria-hidden="true"></canvas>
+        <span class="field-help" data-i18n="cropPreview">Preview</span>
+      </div>
+      <div class="crop-zoom-row">
+        <label for="cropZoom" data-i18n="cropZoom">Zoom</label>
+        <input type="range" id="cropZoom" min="100" max="400" step="1" value="100" />
+      </div>
+      <div class="crop-actions">
+        <button class="btn btn-ghost" id="cropCancel" type="button" data-i18n="cropCancel">Cancel</button>
+        <button class="btn btn-primary" id="cropSave" type="button" data-i18n="cropUse">Use this part</button>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
@@ -2022,6 +2074,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountErrBadEmail: 'Enter a valid email address.', accountErrBadPassword: 'Password must be at least 8 characters.', accountErrBadName: 'Name must be 1–60 characters.',
       accountErrEmailTaken: 'An account with that email already exists — try logging in.', accountErrBadLogin: 'Wrong email or password — try again.',
       accountErrRateLimited: 'Too many attempts — wait a while and try again.', accountErrBadPicture: 'Profile picture must be an image under 500 KB.', accountErrGeneric: 'Something went wrong — try again.',
+      cropTitle: 'Choose your profile picture', cropHelp: 'Drag the photo to pick your favourite part — the square is what everyone will see.', cropZoom: 'Zoom', cropUse: 'Use this part', cropCancel: 'Cancel', cropPreview: 'Preview', cropPicTooBig: 'That picture is over 10 MB — pick a smaller one.', cropNotImage: 'That file is not a picture — pick an image file.',
       chooseMode: 'Choose a mode', modesLabel: 'Modes', openMenu: 'Open menu', closeMenu: 'Close menu',
       libraryBtnTitle: 'Open your Library — saved chats', participants: 'Participants',
       speakToRoom: 'Speak to the room', stopListening: 'Stop listening', sendMsg: 'Send message', stopMsg: 'Stop generating',
@@ -2179,6 +2232,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountErrBadEmail: 'یک ایمیل معتبر وارد کنید.', accountErrBadPassword: 'رمز عبور باید حداقل ۸ کاراکتر باشد.', accountErrBadName: 'نام باید ۱ تا ۶۰ کاراکتر باشد.',
       accountErrEmailTaken: 'با این ایمیل حسابی ساخته شده — وارد شوید.', accountErrBadLogin: 'ایمیل یا رمز عبور اشتباه است — دوباره تلاش کنید.',
       accountErrRateLimited: 'تلاش‌های زیادی بود — کمی صبر کنید و دوباره تلاش کنید.', accountErrBadPicture: 'عکس پروفایل باید یک تصویر کمتر از ۵۰۰ کیلوبایت باشد.', accountErrGeneric: 'مشکلی پیش آمد — دوباره تلاش کنید.',
+      cropTitle: 'عکس پروفایل خود را انتخاب کنید', cropHelp: 'عکس را بکشید تا قسمت موردعلاقه‌تان را انتخاب کنید — مربع همان چیزی است که همه می‌بینند.', cropZoom: 'بزرگنمایی', cropUse: 'استفاده از این قسمت', cropCancel: 'لغو', cropPreview: 'پیش‌نمایش', cropPicTooBig: 'این عکس بیش از ۱۰ مگابایت است — عکس کوچک‌تری انتخاب کنید.', cropNotImage: 'این فایل عکس نیست — یک فایل تصویری انتخاب کنید.',
       chooseMode: 'یک حالت انتخاب کنید', modesLabel: 'حالت‌ها', openMenu: 'باز کردن منو', closeMenu: 'بستن منو',
       libraryBtnTitle: 'کتابخانه را باز کنید — گفت‌وگوهای ذخیره‌شده', participants: 'شرکت‌کنندگان',
       speakToRoom: 'با اتاق صحبت کنید', stopListening: 'توقف گوش دادن', sendMsg: 'فرستادن پیام', stopMsg: 'توقف تولید',
@@ -2336,6 +2390,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       accountErrBadEmail: 'Entrez une adresse e-mail valide.', accountErrBadPassword: 'Le mot de passe doit contenir au moins 8 caractères.', accountErrBadName: 'Le nom doit contenir de 1 à 60 caractères.',
       accountErrEmailTaken: 'Un compte existe déjà avec cet e-mail — connectez-vous.', accountErrBadLogin: 'E-mail ou mot de passe incorrect — réessayez.',
       accountErrRateLimited: 'Trop de tentatives — attendez un peu et réessayez.', accountErrBadPicture: 'La photo de profil doit être une image de moins de 500 Ko.', accountErrGeneric: 'Un problème est survenu — réessayez.',
+      cropTitle: 'Choisissez votre photo de profil', cropHelp: 'Faites glisser la photo pour choisir votre partie préférée — le carré est ce que tout le monde verra.', cropZoom: 'Zoom', cropUse: 'Utiliser cette partie', cropCancel: 'Annuler', cropPreview: 'Aperçu', cropPicTooBig: 'Cette photo dépasse 10 Mo — choisissez-en une plus petite.', cropNotImage: 'Ce fichier n’est pas une image — choisissez un fichier image.',
       chooseMode: 'Choisir un mode', modesLabel: 'Modes', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
       libraryBtnTitle: 'Ouvrir votre Bibliothèque — discussions enregistrées', participants: 'Participants',
       speakToRoom: 'Parler à la salle', stopListening: 'Arrêter l’écoute', sendMsg: 'Envoyer le message', stopMsg: 'Arrêter la génération',
@@ -3172,6 +3227,150 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     } catch (err) {
       if (errEl) errEl.textContent = authErrText(err && err.message);
     }
+  }
+  /* ---- Profile picture cropper (shared by Settings → You and the
+     Account drawer) ----
+     Picking a photo opens a picker instead of saving it straight
+     away: drag the photo to choose your favourite part, zoom with
+     the slider (or mouse wheel), and a circle preview shows exactly
+     what the final picture will look like. "Use this part" crops
+     the chosen square to 256×256 JPEG, so even a big photo ends up
+     small. Images up to 10 MB are accepted; very large ones are
+     shrunk in memory before the picker opens so the page stays fast. */
+  const CROP_PIC_MAX_BYTES = 10 * 1024 * 1024;
+  const cropState = { img: null, zoom: 1, ox: 0, oy: 0, dragging: false, startX: 0, startY: 0, startOx: 0, startOy: 0 };
+  const CROP_CANVAS = 360, CROP_INSET = 40, CROP_SIZE = CROP_CANVAS - 2 * CROP_INSET; // square crop area, centred
+  function cropScale() {
+    if (!cropState.img) return 1;
+    return (CROP_SIZE / Math.min(cropState.img.width, cropState.img.height)) * cropState.zoom;
+  }
+  function clampCropOffset() {
+    const img = cropState.img;
+    if (!img) return;
+    const s = cropScale();
+    const w = img.width * s, h = img.height * s;
+    cropState.ox = Math.min(CROP_INSET, Math.max(CROP_INSET + CROP_SIZE - w, cropState.ox));
+    cropState.oy = Math.min(CROP_INSET, Math.max(CROP_INSET + CROP_SIZE - h, cropState.oy));
+  }
+  function drawCrop() {
+    const canvas = document.getElementById('cropCanvas');
+    const preview = document.getElementById('cropPreview');
+    const img = cropState.img;
+    if (!canvas || !img) return;
+    const ctx = canvas.getContext('2d');
+    const s = cropScale();
+    ctx.clearRect(0, 0, CROP_CANVAS, CROP_CANVAS);
+    ctx.drawImage(img, cropState.ox, cropState.oy, img.width * s, img.height * s);
+    // Dim everything outside the square crop area.
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.fillRect(0, 0, CROP_CANVAS, CROP_INSET);
+    ctx.fillRect(0, CROP_CANVAS - CROP_INSET, CROP_CANVAS, CROP_INSET);
+    ctx.fillRect(0, CROP_INSET, CROP_INSET, CROP_SIZE);
+    ctx.fillRect(CROP_CANVAS - CROP_INSET, CROP_INSET, CROP_INSET, CROP_SIZE);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(CROP_INSET + 1, CROP_INSET + 1, CROP_SIZE - 2, CROP_SIZE - 2);
+    // Circle preview: exactly what the final picture will look like.
+    if (preview) {
+      const pctx = preview.getContext('2d');
+      const ps = 96 / CROP_SIZE;
+      pctx.clearRect(0, 0, 96, 96);
+      pctx.save();
+      pctx.beginPath();
+      pctx.arc(48, 48, 48, 0, Math.PI * 2);
+      pctx.clip();
+      pctx.drawImage(img, (cropState.ox - CROP_INSET) * ps, (cropState.oy - CROP_INSET) * ps, img.width * s * ps, img.height * s * ps);
+      pctx.restore();
+    }
+  }
+  function setCropZoom(zoom) {
+    const img = cropState.img;
+    if (!img) return;
+    const oldS = cropScale();
+    cropState.zoom = Math.min(4, Math.max(1, zoom));
+    const newS = cropScale();
+    // Keep the point under the centre of the square fixed while zooming.
+    const cx = CROP_INSET + CROP_SIZE / 2, cy = CROP_INSET + CROP_SIZE / 2;
+    cropState.ox = cx - (cx - cropState.ox) * (newS / oldS);
+    cropState.oy = cy - (cy - cropState.oy) * (newS / oldS);
+    const slider = document.getElementById('cropZoom');
+    if (slider) slider.value = String(Math.round(cropState.zoom * 100));
+    clampCropOffset();
+    drawCrop();
+  }
+  function openProfileCropper(file) {
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) { toast(t('cropNotImage')); return; }
+    if (file.size > CROP_PIC_MAX_BYTES) { toast(t('cropPicTooBig')); return; }
+    readFileAsDataUrl(file).then((dataUrl) => {
+      const img = new Image();
+      img.onload = () => {
+        // Shrink very large photos in memory so the picker stays fast.
+        let srcImg = img;
+        const maxSide = 2000;
+        if (img.width > maxSide || img.height > maxSide) {
+          const scale = Math.min(maxSide / img.width, maxSide / img.height);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const small = new Image();
+          small.onload = () => startCropper(small);
+          small.src = c.toDataURL('image/jpeg', 0.9);
+          return;
+        }
+        startCropper(srcImg);
+      };
+      img.onerror = () => toast(t('cropNotImage'));
+      img.src = dataUrl;
+    }).catch(() => toast(t('cropNotImage')));
+  }
+  function startCropper(img) {
+    cropState.img = img;
+    cropState.zoom = 1;
+    const s = cropScale();
+    cropState.ox = CROP_INSET + (CROP_SIZE - img.width * s) / 2;
+    cropState.oy = CROP_INSET + (CROP_SIZE - img.height * s) / 2;
+    const slider = document.getElementById('cropZoom');
+    if (slider) slider.value = '100';
+    const modal = document.getElementById('cropModal');
+    const scrim = document.getElementById('cropScrim');
+    if (modal) { modal.hidden = false; modal.setAttribute('aria-label', t('cropTitle')); }
+    if (scrim) scrim.hidden = false;
+    document.body.style.overflow = 'hidden';
+    drawCrop();
+  }
+  function closeCropper() {
+    const modal = document.getElementById('cropModal');
+    const scrim = document.getElementById('cropScrim');
+    if (modal) modal.hidden = true;
+    if (scrim) scrim.hidden = true;
+    cropState.img = null;
+    cropState.dragging = false;
+    if (!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) {
+      if (!els.accountDrawer || !els.accountDrawer.classList.contains('open')) document.body.style.overflow = '';
+    }
+  }
+  function saveCroppedPicture() {
+    const img = cropState.img;
+    if (!img) return;
+    const s = cropScale();
+    const sx = (CROP_INSET - cropState.ox) / s;
+    const sy = (CROP_INSET - cropState.oy) / s;
+    const sw = CROP_SIZE / s;
+    const out = document.createElement('canvas');
+    out.width = 256;
+    out.height = 256;
+    out.getContext('2d').drawImage(img, sx, sy, sw, sw, 0, 0, 256, 256);
+    const dataUrl = out.toDataURL('image/jpeg', 0.85);
+    closeCropper();
+    saveProfilePicture(dataUrl);
+  }
+  async function saveProfilePicture(dataUrl) {
+    if (accountUser) { await updateAccountPicture(dataUrl); return; }
+    settings.profilePicture = dataUrl;
+    persistSettings();
+    renderProfilePicPreview();
   }
   async function logoutAccount() {
     try {
@@ -5156,18 +5355,54 @@ ${langRule}`;
     const btnRemoveAccPic = document.getElementById('btnRemoveAccountPic');
     if (btnUploadAccPic && accPicInput) {
       btnUploadAccPic.addEventListener('click', () => accPicInput.click());
-      accPicInput.addEventListener('change', async () => {
+      accPicInput.addEventListener('change', () => {
         const file = accPicInput.files && accPicInput.files[0];
         accPicInput.value = '';
-        if (!file) return;
-        if (file.size > 500 * 1024) { toast(t('attachTooBig')); return; }
-        try {
-          const dataUrl = await readFileAsDataUrl(file);
-          await updateAccountPicture(dataUrl);
-        } catch (e) { toast(t('attachTooBig')); }
+        openProfileCropper(file);
       });
     }
     if (btnRemoveAccPic) btnRemoveAccPic.addEventListener('click', () => updateAccountPicture(''));
+    // Profile picture cropper: drag to move, slider / wheel to zoom.
+    const cropCanvas = document.getElementById('cropCanvas');
+    const cropScrim = document.getElementById('cropScrim');
+    const cropSaveBtn = document.getElementById('cropSave');
+    const cropCancelBtn = document.getElementById('cropCancel');
+    const cropZoom = document.getElementById('cropZoom');
+    if (cropCanvas) {
+      const canvasPos = (e) => {
+        const r = cropCanvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (CROP_CANVAS / r.width), y: (e.clientY - r.top) * (CROP_CANVAS / r.height) };
+      };
+      cropCanvas.addEventListener('pointerdown', (e) => {
+        if (!cropState.img) return;
+        cropState.dragging = true;
+        const p = canvasPos(e);
+        cropState.startX = p.x; cropState.startY = p.y;
+        cropState.startOx = cropState.ox; cropState.startOy = cropState.oy;
+        try { cropCanvas.setPointerCapture(e.pointerId); } catch (err) { /* older browser */ }
+        e.preventDefault();
+      });
+      cropCanvas.addEventListener('pointermove', (e) => {
+        if (!cropState.dragging || !cropState.img) return;
+        const p = canvasPos(e);
+        cropState.ox = cropState.startOx + (p.x - cropState.startX);
+        cropState.oy = cropState.startOy + (p.y - cropState.startY);
+        clampCropOffset();
+        drawCrop();
+      });
+      const endDrag = () => { cropState.dragging = false; };
+      cropCanvas.addEventListener('pointerup', endDrag);
+      cropCanvas.addEventListener('pointercancel', endDrag);
+      cropCanvas.addEventListener('wheel', (e) => {
+        if (!cropState.img) return;
+        e.preventDefault();
+        setCropZoom(cropState.zoom * Math.exp(-e.deltaY * 0.0012));
+      }, { passive: false });
+    }
+    if (cropZoom) cropZoom.addEventListener('input', (e) => setCropZoom(Number(e.target.value) / 100));
+    if (cropSaveBtn) cropSaveBtn.addEventListener('click', saveCroppedPicture);
+    if (cropCancelBtn) cropCancelBtn.addEventListener('click', closeCropper);
+    if (cropScrim) cropScrim.addEventListener('click', closeCropper);
     if (els.ideasForm) els.ideasForm.addEventListener('submit', submitIdea);
     document.querySelectorAll('.ideas-sort-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -5211,6 +5446,8 @@ ${langRule}`;
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      const cropModal = document.getElementById('cropModal');
+      if (cropModal && !cropModal.hidden) { closeCropper(); return; }
       if (els.settingsDrawer.classList.contains('open')) closeSettings();
       else if (els.ideasDrawer && els.ideasDrawer.classList.contains('open')) closeIdeas();
       else if (els.accountDrawer && els.accountDrawer.classList.contains('open')) closeAccount();
@@ -5312,19 +5549,10 @@ ${langRule}`;
     const btnRemovePic = document.getElementById('btnRemoveProfilePic');
     if (btnUploadPic && picInput) {
       btnUploadPic.addEventListener('click', () => picInput.click());
-      picInput.addEventListener('change', async () => {
+      picInput.addEventListener('change', () => {
         const file = picInput.files && picInput.files[0];
         picInput.value = '';
-        if (!file) return;
-        if (file.size > 500 * 1024) { toast(t('attachTooBig')); return; }
-        try {
-          const dataUrl = await readFileAsDataUrl(file);
-          // Signed in? The account owns the picture — save it there.
-          if (accountUser) { await updateAccountPicture(dataUrl); return; }
-          settings.profilePicture = dataUrl;
-          persistSettings();
-          renderProfilePicPreview();
-        } catch (e) { toast(t('attachTooBig')); }
+        openProfileCropper(file);
       });
     }
     if (btnRemovePic) {
