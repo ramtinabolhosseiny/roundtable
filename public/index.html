@@ -1462,13 +1462,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         <button class="mode-tab" data-mode="sources" role="tab" aria-selected="false"><span class="mode-dot" style="background:#6daa45"></span> <span data-i18n="modeNameSources">Source Finder</span> 🔗</button>
       </div>
 
-      <p class="mode-desc" id="modeDesc"><strong>Roundtable:</strong> You + both AIs in one group chat. @mention one, or talk to the room and both answer and talk to each other.</p>
-
-      <!-- Roundtable options -->
-      <div class="mode-opt" id="optRoundtable">
-        <span class="opt-label" data-i18n="whosIn">Who's in</span>
-        <span style="font-size:var(--text-sm); color:var(--text-muted)" data-i18n="whosInText">Perplexity + Gemini together • Cross-talk on</span>
-      </div>
+      <p class="mode-desc" id="modeDesc" hidden></p>
 
       <!-- Guide Me options -->
       <div class="mode-opt" id="optGuide" hidden>
@@ -2133,7 +2127,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       languageNote: 'Choose the language for the whole app — the menus, buttons and settings, and the language Perplexity and Gemini answer in. Farsi also switches the page to right-to-left, and Speak uses a voice for the chosen language.',
       languageHelp: 'Saved with your other settings in this browser. Answers already on screen stay as they are — new answers come in the language you pick.',
       modeNameRoundtable: 'Roundtable', modeNameGuide: 'Guide Me', modeNameSources: 'Source Finder',
-      whosIn: "Who's in", whosInText: 'Perplexity + Gemini together • Cross-talk on',
       guideMeLabel: 'Guide me', guideOptText: "This AI won't just give you the answer — it will show you how to get it, step by step.",
       findWith: 'Find with', forLabel: 'For',
       audEveryone: '👨‍👩‍👧 Everyone', audKids: '🧒 Kids', audAdults: '🧑 Adults',
@@ -2300,7 +2293,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       languageNote: 'زبان کل برنامه را انتخاب کنید — منوها، دکمه‌ها و تنظیمات، و زبانی که پرپلکسیتی و جمینی با آن جواب می‌دهند. فارسی صفحه را راست‌به‌چپ هم می‌کند و «خواندن با صدا» از صدای همان زبان استفاده می‌کند.',
       languageHelp: 'همراه بقیه تنظیمات در همین مرورگر ذخیره می‌شود. جواب‌هایی که الان روی صفحه هستند همان‌طور می‌مانند — جواب‌های جدید به زبانی می‌آیند که انتخاب می‌کنید.',
       modeNameRoundtable: 'میزگرد', modeNameGuide: 'راهنمای من', modeNameSources: 'منبع‌یاب',
-      whosIn: 'چه کسانی هستند', whosInText: 'پرپلکسیتی + جمینی با هم • گفت‌وگوی متقابل روشن است',
       guideMeLabel: 'راهنمای من', guideOptText: 'این هوش مصنوعی فقط جواب را به شما نمی‌دهد — قدم‌به‌قدم نشان می‌دهد چطور به آن برسید.',
       findWith: 'جست‌وجو با', forLabel: 'برای',
       audEveryone: '👨‍👩‍👧 همه', audKids: '🧒 بچه‌ها', audAdults: '🧑 بزرگسالان',
@@ -2467,7 +2459,6 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       languageNote: 'Choisissez la langue de toute l’application — les menus, boutons et réglages, et la langue dans laquelle Perplexity et Gemini répondent. Le farsi met aussi la page en droite-à-gauche, et la lecture à voix haute utilise une voix de la langue choisie.',
       languageHelp: 'Enregistré avec vos autres réglages dans ce navigateur. Les réponses déjà à l’écran restent telles quelles — les nouvelles réponses arrivent dans la langue choisie.',
       modeNameRoundtable: 'Table ronde', modeNameGuide: 'Guide-moi', modeNameSources: 'Chercheur de sources',
-      whosIn: 'Qui est là', whosInText: 'Perplexity + Gemini ensemble • Échanges croisés activés',
       guideMeLabel: 'Guide-moi', guideOptText: 'Cette IA ne vous donnera pas simplement la réponse — elle vous montrera comment l’obtenir, étape par étape.',
       findWith: 'Chercher avec', forLabel: 'Pour',
       audEveryone: '👨‍👩‍👧 Tout le monde', audKids: '🧒 Enfants', audAdults: '🧑 Adultes',
@@ -5072,7 +5063,7 @@ ${langRule}`;
   /* ---------------- modes ---------------- */
   const MODE_COPY = {
     roundtable: {
-      desc: '<strong>Roundtable:</strong> You + both AIs in one group chat. @mention one, or talk to the room and both answer and talk to each other. This mode has its own separate chat — switching modes swaps the conversation, it doesn\'t mix them.',
+      desc: '',
       title: 'Take your seat at the table',
       lede: 'This is a working group chat: you direct, Perplexity and Gemini respond — to you and to each other. @mention an AI to address it directly, or write to the room and both will answer.',
       placeholder: null,
@@ -5220,10 +5211,13 @@ ${langRule}`;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });
-    $('#optRoundtable').hidden = mode !== 'roundtable';
     $('#optGuide').hidden = mode !== 'guide';
     $('#optSources').hidden = mode !== 'sources';
-    if (els.modeDesc) els.modeDesc.innerHTML = modeCopy()[mode].desc;
+    if (els.modeDesc) {
+      const desc = modeCopy()[mode].desc || '';
+      els.modeDesc.innerHTML = desc;
+      els.modeDesc.hidden = !desc;
+    }
 
     // pickers
     document.querySelectorAll('#guidePicker button').forEach(b => {
