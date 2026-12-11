@@ -2707,13 +2707,43 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   function fmtIdeaDate(ts) {
     try { return new Date(ts).toLocaleString(localeTag(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
   }
+  /* Ideas feed runs live without a refresh: while the Ideas drawer
+     is open, the feed is re-fetched every 8 seconds. A refresh never
+     wipes what you are typing — open comment sections and draft
+     comments are kept, and a refresh is skipped while you are typing
+     a comment, so your cursor never jumps. */
+  let ideasPollTimer = null;
+  function startIdeasPolling() {
+    stopIdeasPolling();
+    ideasPollTimer = setInterval(() => {
+      if (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) { stopIdeasPolling(); return; }
+      if (document.visibilityState !== 'visible') return;
+      const active = document.activeElement;
+      if (active && active.matches && active.matches('[data-comment-text]')) return; // typing a comment — skip this round
+      loadIdeas();
+    }, 8000);
+  }
+  function stopIdeasPolling() {
+    if (ideasPollTimer) { clearInterval(ideasPollTimer); ideasPollTimer = null; }
+  }
   async function loadIdeas() {
     const status = document.getElementById('ideasStatus');
+    // Keep open comment sections and draft comments across refreshes.
+    const openIds = new Set(ideasList.filter((i) => i._commentsOpen).map((i) => i.id));
+    const drafts = {};
+    document.querySelectorAll('#ideasList .idea-card').forEach((card) => {
+      const ta = card.querySelector('[data-comment-text]');
+      if (ta && ta.value) drafts[card.dataset.ideaId] = ta.value;
+    });
     try {
       const res = await fetch('/api/ideas?voterId=' + encodeURIComponent(getVoterId()) + '&sort=' + ideasSort, { cache: 'no-store' });
       if (!res.ok) throw new Error('load failed');
       const data = await res.json();
       ideasList = Array.isArray(data.ideas) ? data.ideas : [];
+      ideasList.forEach((idea) => {
+        if (openIds.has(idea.id)) idea._commentsOpen = true;
+        if (drafts[idea.id]) idea._draft = drafts[idea.id];
+      });
       if (status) status.textContent = '';
     } catch (e) {
       if (status) status.textContent = t('ideasLoadFailed');
@@ -2725,6 +2755,12 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     const listEl = document.getElementById('ideasList');
     const emptyEl = document.getElementById('ideasEmpty');
     if (!listEl) return;
+    // Never wipe a comment you are typing when the list re-renders.
+    listEl.querySelectorAll('.idea-card').forEach((card) => {
+      const ta = card.querySelector('[data-comment-text]');
+      const idea = ideasList.find((i) => i.id === card.dataset.ideaId);
+      if (ta && idea) idea._draft = ta.value;
+    });
     if (!ideasList.length) {
       listEl.innerHTML = '';
       if (emptyEl) emptyEl.hidden = false;
@@ -2747,7 +2783,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         <div class="idea-comments" ${open ? '' : 'hidden'}>
           ${comments.map((c) => `<div class="idea-comment"><span class="idea-meta">${escapeHtml(c.author)} · ${escapeHtml(fmtIdeaDate(c.createdAt))}</span>${escapeHtml(c.text)}</div>`).join('')}
           <div class="idea-comment-form">
-            <textarea data-comment-text rows="2" maxlength="1000" placeholder="${escapeHtml(t('ideasCommentPh'))}"></textarea>
+            <textarea data-comment-text rows="2" maxlength="1000" placeholder="${escapeHtml(t('ideasCommentPh'))}">${escapeHtml(idea._draft || '')}</textarea>
             <button type="button" class="btn btn-ghost" data-add-comment="1" style="align-self:flex-start; border:1px solid var(--border-strong)">${escapeHtml(t('ideasAddComment'))}</button>
           </div>
         </div>
@@ -2832,8 +2868,10 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     if (els.ideasScrim) els.ideasScrim.hidden = false;
     document.body.style.overflow = 'hidden';
     loadIdeas();
+    startIdeasPolling();
   }
   function closeIdeas() {
+    stopIdeasPolling();
     if (els.ideasDrawer) { els.ideasDrawer.classList.remove('open'); els.ideasDrawer.setAttribute('aria-hidden', 'true'); }
     if (els.ideasScrim) els.ideasScrim.hidden = true;
     if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.libraryDrawer || !els.libraryDrawer.classList.contains('open'))) document.body.style.overflow = '';
