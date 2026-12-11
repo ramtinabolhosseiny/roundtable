@@ -1104,6 +1104,19 @@ a, button, input, textarea, select {
 .lib-delete:hover { border-color: var(--error); background: var(--error-tint); }
 .lib-delete.confirming { background: var(--error); color: #fff; border-color: var(--error); }
 
+/* ============ Account (sign up / log in) ============ */
+.account-tabs { display: flex; gap: var(--space-2); margin: var(--space-3) 0; }
+.account-tab { flex: 1; min-height: 44px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); font-size: var(--text-sm); font-weight: 700; cursor: pointer; color: var(--text); }
+.account-tab.active { background: var(--surface-offset); border-color: var(--director-bright); }
+.account-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.account-form input { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--text-sm); width: 100%; min-height: 44px; }
+.account-form input:focus { border-color: var(--director-bright); outline: none; box-shadow: 0 0 0 3px var(--director-tint); }
+.account-who { display: flex; align-items: center; gap: 12px; margin: var(--space-3) 0; }
+.account-who-name { font-weight: 700; font-size: var(--text-base); }
+.account-who-email { font-size: var(--text-sm); color: var(--text-muted); overflow-wrap: anywhere; }
+.account-error { color: var(--error); font-weight: 600; font-size: var(--text-sm); }
+.account-error:empty { display: none; }
+
 /* ============ Ideas feed ============ */
 .ideas-intro { font-size: var(--text-sm); color: var(--text-muted); line-height: 1.55; }
 .ideas-form { display: flex; flex-direction: column; }
@@ -1371,6 +1384,10 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
         <button class="btn btn-ghost" id="btnIdeas" data-testid="button-ideas" title="Ideas">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
           <span data-i18n="ideas">Ideas</span>
+        </button>
+        <button class="btn btn-ghost" id="btnAccount" data-testid="button-account" title="Account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span data-i18n="account">Account</span>
         </button>
         <button class="btn btn-primary" id="btnSettingsPanel" data-testid="button-settings-panel" title="Open Settings — API keys, models, personas, voices">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1749,6 +1766,87 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       </div>
     </aside>
 
+    <div class="drawer-scrim" id="accountScrim" hidden></div>
+
+    <aside class="drawer" id="accountDrawer" role="dialog" aria-modal="true" aria-label="Account" aria-hidden="true">
+      <div class="drawer-head">
+        <h2 data-i18n="accountHeading">👤 Account</h2>
+        <button class="btn btn-icon btn-ghost" id="btnCloseAccount" data-testid="button-close-account" aria-label="Close account">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <p class="ideas-intro" data-i18n="accountIntro">Create an account to keep your name and profile picture on every device you sign in on. Guests can still use the whole site without signing in.</p>
+
+        <!-- Logged out: sign up / log in -->
+        <div id="accountLoggedOut">
+          <div class="account-tabs" role="group" aria-label="Sign up or log in">
+            <button class="account-tab active" id="accountTabSignup" type="button" data-i18n="accountSignup">Sign up</button>
+            <button class="account-tab" id="accountTabLogin" type="button" data-i18n="accountLogin">Log in</button>
+          </div>
+          <form class="account-form" id="accountSignupForm" novalidate>
+            <div class="field">
+              <label for="accountSignupName" data-i18n="accountName">Your name</label>
+              <input type="text" id="accountSignupName" maxlength="60" autocomplete="nickname" data-i18n-ph="accountNamePh" placeholder="What should the AIs call you?" />
+            </div>
+            <div class="field">
+              <label for="accountSignupEmail" data-i18n="accountEmail">Email</label>
+              <input type="email" id="accountSignupEmail" autocomplete="email" data-i18n-ph="accountEmailPh" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="accountSignupPassword" data-i18n="accountPassword">Password</label>
+              <input type="password" id="accountSignupPassword" autocomplete="new-password" data-i18n-ph="accountPasswordPh" placeholder="At least 8 characters" />
+            </div>
+            <p class="account-error" id="accountSignupError" role="alert"></p>
+            <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center; min-height:48px"><span data-i18n="accountCreateBtn">Create account</span></button>
+          </form>
+          <form class="account-form" id="accountLoginForm" novalidate hidden>
+            <div class="field">
+              <label for="accountLoginEmail" data-i18n="accountEmail">Email</label>
+              <input type="email" id="accountLoginEmail" autocomplete="email" data-i18n-ph="accountEmailPh" placeholder="you@example.com" />
+            </div>
+            <div class="field">
+              <label for="accountLoginPassword" data-i18n="accountPassword">Password</label>
+              <input type="password" id="accountLoginPassword" autocomplete="current-password" data-i18n-ph="accountPasswordPh" placeholder="Your password" />
+            </div>
+            <p class="account-error" id="accountLoginError" role="alert"></p>
+            <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center; min-height:48px"><span data-i18n="accountLoginBtn">Log in</span></button>
+          </form>
+        </div>
+
+        <!-- Logged in: your account -->
+        <div id="accountLoggedIn" hidden>
+          <div class="account-who">
+            <div class="profile-pic-preview" id="accountPicPreview" aria-hidden="true">D</div>
+            <div>
+              <div class="account-who-name" id="accountWhoName"></div>
+              <div class="account-who-email" id="accountWhoEmail"></div>
+            </div>
+          </div>
+          <form class="account-form" id="accountProfileForm" novalidate>
+            <div class="field">
+              <label for="accountProfileName" data-i18n="accountName">Your name</label>
+              <input type="text" id="accountProfileName" maxlength="60" autocomplete="nickname" />
+            </div>
+            <div class="field">
+              <label data-i18n="profilePicture">Profile picture</label>
+              <div class="profile-pic-row">
+                <div>
+                  <input type="file" id="accountPicInput" accept="image/*" hidden />
+                  <button class="btn btn-ghost" id="btnUploadAccountPic" type="button" data-i18n="uploadPicture">Upload picture</button>
+                  <button class="btn btn-ghost" id="btnRemoveAccountPic" type="button" data-i18n="removePicture">Remove</button>
+                </div>
+              </div>
+              <p class="field-help" data-i18n="accountPicHelp">Your name and picture are saved with your account, so they follow you to any device you sign in on.</p>
+            </div>
+            <p class="account-error" id="accountProfileError" role="alert"></p>
+            <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center; min-height:48px"><span data-i18n="accountSaveChanges">Save changes</span></button>
+          </form>
+          <button class="btn btn-ghost" id="btnLogout" type="button" style="width:100%; justify-content:center; min-height:48px; margin-top:12px"><span data-i18n="accountLogout">Log out</span></button>
+        </div>
+      </div>
+    </aside>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
 
@@ -1914,6 +2012,16 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ideasPosted: 'Idea posted ✓', ideasCommentPosted: 'Comment added ✓',
       ideasLoadFailed: 'Couldn’t load the ideas — try again.', ideasVoteFailed: 'Vote didn’t go through — try again.',
       ideasScore: 'Score: {n}',
+      account: 'Account', accountHeading: '👤 Account', closeAccount: 'Close account', accountAria: 'Account — sign up or log in',
+      accountIntro: 'Create an account to keep your name and profile picture on every device you sign in on. Guests can still use the whole site without signing in.',
+      accountSignup: 'Sign up', accountLogin: 'Log in', accountName: 'Your name', accountEmail: 'Email', accountPassword: 'Password',
+      accountNamePh: 'What should the AIs call you?', accountEmailPh: 'you@example.com', accountPasswordPh: 'At least 8 characters', accountLoginPasswordPh: 'Your password',
+      accountCreateBtn: 'Create account', accountLoginBtn: 'Log in', accountLogout: 'Log out', accountSaveChanges: 'Save changes',
+      accountPicHelp: 'Your name and picture are saved with your account, so they follow you to any device you sign in on.',
+      accountSignedUp: 'Account created — welcome! ✓', accountLoggedIn: 'Logged in ✓', accountLoggedOut: 'Logged out', accountProfileSaved: 'Profile saved ✓',
+      accountErrBadEmail: 'Enter a valid email address.', accountErrBadPassword: 'Password must be at least 8 characters.', accountErrBadName: 'Name must be 1–60 characters.',
+      accountErrEmailTaken: 'An account with that email already exists — try logging in.', accountErrBadLogin: 'Wrong email or password — try again.',
+      accountErrRateLimited: 'Too many attempts — wait a while and try again.', accountErrBadPicture: 'Profile picture must be an image under 500 KB.', accountErrGeneric: 'Something went wrong — try again.',
       chooseMode: 'Choose a mode', modesLabel: 'Modes', openMenu: 'Open menu', closeMenu: 'Close menu',
       libraryBtnTitle: 'Open your Library — saved chats', participants: 'Participants',
       speakToRoom: 'Speak to the room', stopListening: 'Stop listening', sendMsg: 'Send message', stopMsg: 'Stop generating',
@@ -2061,6 +2169,16 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ideasPosted: 'ایده فرستاده شد ✓', ideasCommentPosted: 'نظر اضافه شد ✓',
       ideasLoadFailed: 'ایده‌ها بارگیری نشدند — دوباره امتحان کنید.', ideasVoteFailed: 'رأی ثبت نشد — دوباره امتحان کنید.',
       ideasScore: 'امتیاز: {n}',
+      account: 'حساب کاربری', accountHeading: '👤 حساب کاربری', closeAccount: 'بستن حساب کاربری', accountAria: 'حساب کاربری — ثبت‌نام یا ورود',
+      accountIntro: 'حساب بسازید تا نام و عکس پروفایلتان در هر دستگاهی که وارد می‌شوید همراهتان باشد. بدون ورود هم می‌توانید از کل سایت استفاده کنید.',
+      accountSignup: 'ثبت‌نام', accountLogin: 'ورود', accountName: 'نام شما', accountEmail: 'ایمیل', accountPassword: 'رمز عبور',
+      accountNamePh: 'هوش مصنوعی شما را با چه نامی صدا کند؟', accountEmailPh: 'you@example.com', accountPasswordPh: 'حداقل ۸ کاراکتر', accountLoginPasswordPh: 'رمز عبور شما',
+      accountCreateBtn: 'ساخت حساب', accountLoginBtn: 'ورود', accountLogout: 'خروج', accountSaveChanges: 'ذخیره تغییرات',
+      accountPicHelp: 'نام و عکس شما با حسابتان ذخیره می‌شود، پس در هر دستگاهی که وارد می‌شوید همراهتان است.',
+      accountSignedUp: 'حساب ساخته شد — خوش آمدید! ✓', accountLoggedIn: 'وارد شدید ✓', accountLoggedOut: 'خارج شدید', accountProfileSaved: 'پروفایل ذخیره شد ✓',
+      accountErrBadEmail: 'یک ایمیل معتبر وارد کنید.', accountErrBadPassword: 'رمز عبور باید حداقل ۸ کاراکتر باشد.', accountErrBadName: 'نام باید ۱ تا ۶۰ کاراکتر باشد.',
+      accountErrEmailTaken: 'با این ایمیل حسابی ساخته شده — وارد شوید.', accountErrBadLogin: 'ایمیل یا رمز عبور اشتباه است — دوباره تلاش کنید.',
+      accountErrRateLimited: 'تلاش‌های زیادی بود — کمی صبر کنید و دوباره تلاش کنید.', accountErrBadPicture: 'عکس پروفایل باید یک تصویر کمتر از ۵۰۰ کیلوبایت باشد.', accountErrGeneric: 'مشکلی پیش آمد — دوباره تلاش کنید.',
       chooseMode: 'یک حالت انتخاب کنید', modesLabel: 'حالت‌ها', openMenu: 'باز کردن منو', closeMenu: 'بستن منو',
       libraryBtnTitle: 'کتابخانه را باز کنید — گفت‌وگوهای ذخیره‌شده', participants: 'شرکت‌کنندگان',
       speakToRoom: 'با اتاق صحبت کنید', stopListening: 'توقف گوش دادن', sendMsg: 'فرستادن پیام', stopMsg: 'توقف تولید',
@@ -2208,6 +2326,16 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ideasPosted: 'Idée publiée ✓', ideasCommentPosted: 'Commentaire ajouté ✓',
       ideasLoadFailed: 'Impossible de charger les idées — réessayez.', ideasVoteFailed: 'Le vote n’a pas abouti — réessayez.',
       ideasScore: 'Score : {n}',
+      account: 'Compte', accountHeading: '👤 Compte', closeAccount: 'Fermer le compte', accountAria: 'Compte — créer un compte ou se connecter',
+      accountIntro: 'Créez un compte pour garder votre nom et votre photo de profil sur tous les appareils où vous vous connectez. Les invités peuvent utiliser tout le site sans se connecter.',
+      accountSignup: 'Créer un compte', accountLogin: 'Se connecter', accountName: 'Votre nom', accountEmail: 'E-mail', accountPassword: 'Mot de passe',
+      accountNamePh: 'Comment les IA doivent-elles vous appeler ?', accountEmailPh: 'vous@exemple.com', accountPasswordPh: 'Au moins 8 caractères', accountLoginPasswordPh: 'Votre mot de passe',
+      accountCreateBtn: 'Créer un compte', accountLoginBtn: 'Se connecter', accountLogout: 'Se déconnecter', accountSaveChanges: 'Enregistrer',
+      accountPicHelp: 'Votre nom et votre photo sont enregistrés avec votre compte, ils vous suivent sur tous les appareils où vous vous connectez.',
+      accountSignedUp: 'Compte créé — bienvenue ! ✓', accountLoggedIn: 'Connecté ✓', accountLoggedOut: 'Déconnecté', accountProfileSaved: 'Profil enregistré ✓',
+      accountErrBadEmail: 'Entrez une adresse e-mail valide.', accountErrBadPassword: 'Le mot de passe doit contenir au moins 8 caractères.', accountErrBadName: 'Le nom doit contenir de 1 à 60 caractères.',
+      accountErrEmailTaken: 'Un compte existe déjà avec cet e-mail — connectez-vous.', accountErrBadLogin: 'E-mail ou mot de passe incorrect — réessayez.',
+      accountErrRateLimited: 'Trop de tentatives — attendez un peu et réessayez.', accountErrBadPicture: 'La photo de profil doit être une image de moins de 500 Ko.', accountErrGeneric: 'Un problème est survenu — réessayez.',
       chooseMode: 'Choisir un mode', modesLabel: 'Modes', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu',
       libraryBtnTitle: 'Ouvrir votre Bibliothèque — discussions enregistrées', participants: 'Participants',
       speakToRoom: 'Parler à la salle', stopListening: 'Arrêter l’écoute', sendMsg: 'Envoyer le message', stopMsg: 'Arrêter la génération',
@@ -2368,6 +2496,10 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     ideasScrim: $('#ideasScrim'),
     btnCloseIdeas: $('#btnCloseIdeas'),
     ideasForm: $('#ideasForm'),
+    btnAccount: $('#btnAccount'),
+    accountDrawer: $('#accountDrawer'),
+    accountScrim: $('#accountScrim'),
+    btnCloseAccount: $('#btnCloseAccount'),
   };
 
   const uid = () => Math.random().toString(36).slice(2, 10);
@@ -2683,7 +2815,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   function closeLibrary() {
     if (els.libraryDrawer) { els.libraryDrawer.classList.remove('open'); els.libraryDrawer.setAttribute('aria-hidden', 'true'); }
     if (els.libraryScrim) els.libraryScrim.hidden = true;
-    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open'))) document.body.style.overflow = '';
+    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) && (!els.accountDrawer || !els.accountDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
   /* ---------------- Ideas feed — shared, Reddit-style ----------------
@@ -2703,7 +2835,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       return id;
     } catch (e) { return 'v' + Math.random().toString(36).slice(2, 10); }
   }
-  function ideasAuthor() { return (settings.userName || 'Director').trim().slice(0, 60) || 'Director'; }
+  function ideasAuthor() { return displayName(); }
   function fmtIdeaDate(ts) {
     try { return new Date(ts).toLocaleString(localeTag(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
   }
@@ -2874,7 +3006,206 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
     stopIdeasPolling();
     if (els.ideasDrawer) { els.ideasDrawer.classList.remove('open'); els.ideasDrawer.setAttribute('aria-hidden', 'true'); }
     if (els.ideasScrim) els.ideasScrim.hidden = true;
-    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.libraryDrawer || !els.libraryDrawer.classList.contains('open'))) document.body.style.overflow = '';
+    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.accountDrawer || !els.accountDrawer.classList.contains('open'))) document.body.style.overflow = '';
+  }
+
+  /* ---------------- accounts: sign up / log in ----------------
+     Email + password accounts on the server. When signed in, the
+     account's name and picture replace the browser-local display
+     name / picture everywhere (chat, Ideas, Settings → You). When
+     signed out, the browser-local profile keeps working exactly as
+     before — guests never have to log in. The session token lives
+     in localStorage and is restored on load via /api/auth/me. */
+  const AUTH_TOKEN_KEY = 'roundtable-auth-token';
+  let accountUser = null; // { id, email, name, profilePicture, createdAt } or null
+  let authToken = '';
+  try { authToken = localStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch (e) { authToken = ''; }
+
+  function displayName() {
+    return (accountUser ? accountUser.name : settings.userName || 'Director').trim().slice(0, 60) || 'Director';
+  }
+  function displayPicture() {
+    return accountUser ? (accountUser.profilePicture || '') : (settings.profilePicture || '');
+  }
+  function authHeaders() {
+    return authToken ? { Authorization: 'Bearer ' + authToken } : {};
+  }
+  function authErrText(code) {
+    const map = {
+      bad_email: 'accountErrBadEmail', bad_password: 'accountErrBadPassword', bad_name: 'accountErrBadName',
+      email_taken: 'accountErrEmailTaken', bad_login: 'accountErrBadLogin', rate_limited: 'accountErrRateLimited',
+      bad_picture: 'accountErrBadPicture',
+    };
+    return t(map[code] || 'accountErrGeneric');
+  }
+  async function authJson(res) {
+    try { return await res.json(); } catch (e) { return {}; }
+  }
+  function setAuthToken(token) {
+    authToken = token || '';
+    try {
+      if (authToken) localStorage.setItem(AUTH_TOKEN_KEY, authToken);
+      else localStorage.removeItem(AUTH_TOKEN_KEY);
+    } catch (e) { /* storage blocked — session lasts this visit only */ }
+  }
+  function applyAccount() {
+    const loggedIn = !!accountUser;
+    const loggedOutEl = document.getElementById('accountLoggedOut');
+    const loggedInEl = document.getElementById('accountLoggedIn');
+    if (loggedOutEl) loggedOutEl.hidden = loggedIn;
+    if (loggedInEl) loggedInEl.hidden = !loggedIn;
+    if (loggedIn) {
+      const nameEl = document.getElementById('accountWhoName');
+      const emailEl = document.getElementById('accountWhoEmail');
+      const nameInput = document.getElementById('accountProfileName');
+      const picEl = document.getElementById('accountPicPreview');
+      if (nameEl) nameEl.textContent = accountUser.name;
+      if (emailEl) emailEl.textContent = accountUser.email;
+      if (nameInput) nameInput.value = accountUser.name;
+      if (picEl) {
+        if (accountUser.profilePicture) picEl.innerHTML = `<img src="${escapeHtml(accountUser.profilePicture)}" alt="" />`;
+        else picEl.textContent = (accountUser.name.trim()[0] || 'D').toUpperCase();
+      }
+    }
+    // Settings → You mirrors the account while signed in.
+    const nameInput = document.getElementById('setUserName');
+    if (nameInput) {
+      nameInput.value = displayName();
+      nameInput.disabled = loggedIn;
+      nameInput.title = loggedIn ? t('accountPicHelp') : '';
+    }
+    renderProfilePicPreview();
+    renderSeatChips();
+  }
+  async function restoreAuth() {
+    if (!authToken) return;
+    try {
+      const res = await fetch('/api/auth/me', { headers: authHeaders(), cache: 'no-store' });
+      if (!res.ok) throw new Error('not signed in');
+      const data = await res.json();
+      if (data && data.user) { accountUser = data.user; applyAccount(); }
+    } catch (e) {
+      accountUser = null;
+      setAuthToken('');
+    }
+  }
+  async function submitSignup(e) {
+    if (e) e.preventDefault();
+    const errEl = document.getElementById('accountSignupError');
+    const name = (document.getElementById('accountSignupName') || {}).value || '';
+    const email = (document.getElementById('accountSignupEmail') || {}).value || '';
+    const password = (document.getElementById('accountSignupPassword') || {}).value || '';
+    if (errEl) errEl.textContent = '';
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password }),
+      });
+      const data = await authJson(res);
+      if (!res.ok) throw new Error((data.error && data.error.code) || 'generic');
+      accountUser = data.user;
+      setAuthToken(data.token);
+      const pwEl = document.getElementById('accountSignupPassword');
+      if (pwEl) pwEl.value = '';
+      applyAccount();
+      toast(t('accountSignedUp'));
+    } catch (err) {
+      if (errEl) errEl.textContent = authErrText(err && err.message);
+    }
+  }
+  async function submitLogin(e) {
+    if (e) e.preventDefault();
+    const errEl = document.getElementById('accountLoginError');
+    const email = (document.getElementById('accountLoginEmail') || {}).value || '';
+    const password = (document.getElementById('accountLoginPassword') || {}).value || '';
+    if (errEl) errEl.textContent = '';
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      const data = await authJson(res);
+      if (!res.ok) throw new Error((data.error && data.error.code) || 'generic');
+      accountUser = data.user;
+      setAuthToken(data.token);
+      const pwEl = document.getElementById('accountLoginPassword');
+      if (pwEl) pwEl.value = '';
+      applyAccount();
+      toast(t('accountLoggedIn'));
+    } catch (err) {
+      if (errEl) errEl.textContent = authErrText(err && err.message);
+    }
+  }
+  async function submitAccountProfile(e) {
+    if (e) e.preventDefault();
+    if (!accountUser) return;
+    const errEl = document.getElementById('accountProfileError');
+    const name = ((document.getElementById('accountProfileName') || {}).value || '').trim();
+    if (errEl) errEl.textContent = '';
+    try {
+      const res = await fetch('/api/auth/profile', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ name }),
+      });
+      const data = await authJson(res);
+      if (!res.ok) throw new Error((data.error && data.error.code) || 'generic');
+      accountUser = data.user;
+      applyAccount();
+      toast(t('accountProfileSaved'));
+    } catch (err) {
+      if (errEl) errEl.textContent = authErrText(err && err.message);
+    }
+  }
+  async function updateAccountPicture(dataUrl) {
+    if (!accountUser) return;
+    const errEl = document.getElementById('accountProfileError');
+    try {
+      const res = await fetch('/api/auth/profile', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ profilePicture: dataUrl }),
+      });
+      const data = await authJson(res);
+      if (!res.ok) throw new Error((data.error && data.error.code) || 'generic');
+      accountUser = data.user;
+      applyAccount();
+      toast(t('accountProfileSaved'));
+    } catch (err) {
+      if (errEl) errEl.textContent = authErrText(err && err.message);
+    }
+  }
+  async function logoutAccount() {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ token: authToken }),
+      });
+    } catch (e) { /* logged out locally either way */ }
+    accountUser = null;
+    setAuthToken('');
+    applyAccount();
+    toast(t('accountLoggedOut'));
+  }
+  function setAccountTab(which) {
+    const signupTab = document.getElementById('accountTabSignup');
+    const loginTab = document.getElementById('accountTabLogin');
+    const signupForm = document.getElementById('accountSignupForm');
+    const loginForm = document.getElementById('accountLoginForm');
+    const isSignup = which !== 'login';
+    if (signupTab) signupTab.classList.toggle('active', isSignup);
+    if (loginTab) loginTab.classList.toggle('active', !isSignup);
+    if (signupForm) signupForm.hidden = !isSignup;
+    if (loginForm) loginForm.hidden = isSignup;
+  }
+  function openAccount() {
+    if (els.accountDrawer) { els.accountDrawer.classList.add('open'); els.accountDrawer.setAttribute('aria-hidden', 'false'); }
+    if (els.accountScrim) els.accountScrim.hidden = false;
+    document.body.style.overflow = 'hidden';
+    applyAccount();
+  }
+  function closeAccount() {
+    if (els.accountDrawer) { els.accountDrawer.classList.remove('open'); els.accountDrawer.setAttribute('aria-hidden', 'true'); }
+    if (els.accountScrim) els.accountScrim.hidden = true;
+    if ((!els.settingsDrawer || !els.settingsDrawer.classList.contains('open')) && (!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
   function loadPersisted() {
@@ -3097,17 +3428,18 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   function renderProfilePicPreview() {
     const el = document.getElementById('profilePicPreview');
     if (!el) return;
-    if (settings.profilePicture) {
-      el.innerHTML = `<img src="${escapeHtml(settings.profilePicture)}" alt="" />`;
+    const pic = displayPicture();
+    if (pic) {
+      el.innerHTML = `<img src="${escapeHtml(pic)}" alt="" />`;
     } else {
-      el.textContent = (settings.userName.trim()[0] || 'D').toUpperCase();
+      el.textContent = (displayName().trim()[0] || 'D').toUpperCase();
     }
   }
 
   function buildMessageDom(msg) {
     const seat = msg.seat;
     const wrap = document.createElement('article');
-    const name = seat === 'user' ? (msg.name || settings.userName) : (SEATS[seat] ? SEATS[seat].name : '');
+    const name = seat === 'user' ? (msg.name || displayName()) : (SEATS[seat] ? SEATS[seat].name : '');
     wrap.className = `msg msg-${seat}`;
     wrap.dataset.id = msg.id;
 
@@ -3123,8 +3455,8 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
       ? `<div class="avatar-col"><div class="avatar avatar-img"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJQZXJwbGV4aXR5IGF2YXRhciDigJQgZ2xvd2luZyBjb21wYXNzIHN0YXIgbmV0d29yayBvbiBkYXJrIG5hdnkiPgogIDxkZWZzPgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iNzglIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzJBMzI2NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUyJSIgc3RvcC1jb2xvcj0iIzIwMjY0RSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjE2MkYiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNvcmVHbG93IiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZGNkUwIiBzdG9wLW9wYWNpdHk9IjAuOTUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIzOCUiIHN0b3AtY29sb3I9IiNGRkU5QjgiIHN0b3Atb3BhY2l0eT0iMC4zOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGRkU5QjgiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idGVhbExpbmUiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjM0VERkQyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTUlIiBzdG9wLWNvbG9yPSIjMjVDMkI0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFCN0E4QyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNvZnRHbG93IiB4PSItNDAlIiB5PSItNDAlIiB3aWR0aD0iMTgwJSIgaGVpZ2h0PSIxODAlIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMi4yIiByZXN1bHQ9ImIiLz4KICAgICAgPGZlTWVyZ2U+CiAgICAgICAgPGZlTWVyZ2VOb2RlIGluPSJiIi8+CiAgICAgICAgPGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+CiAgICAgIDwvZmVNZXJnZT4KICAgIDwvZmlsdGVyPgogICAgPGZpbHRlciBpZD0ic3Rhckdsb3ciIHg9Ii02MCUiIHk9Ii02MCUiIHdpZHRoPSIyMjAlIiBoZWlnaHQ9IjIyMCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzLjIiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgoKICA8IS0tIERhcmsgbmF2eSByb3VuZGVkIHNxdWFyZSAtLT4KICA8cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iMTE4IiBoZWlnaHQ9IjExOCIgcng9IjI4IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjEiIHk9IjEiIHdpZHRoPSIxMTgiIGhlaWdodD0iMTE4IiByeD0iMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1QzJCNCIgc3Ryb2tlLW9wYWNpdHk9IjAuMjIiIHN0cm9rZS13aWR0aD0iMSIvPgoKICA8IS0tIEFtYmllbnQgY29yZSBnbG93IC0tPgogIDxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM0IiBmaWxsPSJ1cmwoI2NvcmVHbG93KSIvPgoKICA8IS0tIFJvdW5kZWQgaGV4YWdvbiDigJQgb3V0ZXIgLS0+CiAgPHBhdGggZD0iTTYwIDE0LjUgTDk3LjUgMzYuMiBMOTcuNSA4My44IEw2MCAxMDUuNSBMMjIuNSA4My44IEwyMi41IDM2LjIgWiIKICAgICAgICBmaWxsPSJub25lIiBzdHJva2U9InVybCgjdGVhbExpbmUpIiBzdHJva2Utd2lkdGg9IjEuMzUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuOTUiLz4KICA8IS0tIFJvdW5kZWQgaGV4YWdvbiDigJQgaW5uZXIsIGZhaW50ZXIgLS0+CiAgPHBhdGggZD0iTTYwIDIzIEw4OS41IDQwLjIgTDg5LjUgNzkuOCBMNjAgOTcgTDMwLjUgNzkuOCBMMzAuNSA0MC4yIFoiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjAuNzUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9IjAuMzgiLz4KCiAgPCEtLSBOZXR3b3JrOiB0aGluIGludGVybG9ja2luZyBsaW5lcyBsaW5raW5nIGV2ZXJ5IHBvaW50IHRvIHRoZSBjZW50cmUgLS0+CiAgPGcgc3Ryb2tlPSIjN0ZFOEREIiBzdHJva2Utd2lkdGg9IjAuODUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC42MiI+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjYwIiB5Mj0iMTQuNSIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI5Ny41IiB5Mj0iMzYuMiIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI5Ny41IiB5Mj0iODMuOCIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI2MCIgeTI9IjEwNS41Ii8+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjIyLjUiIHkyPSI4My44Ii8+CiAgICA8bGluZSB4MT0iNjAiIHkxPSI2MCIgeDI9IjIyLjUiIHkyPSIzNi4yIi8+CiAgICA8IS0tIGNyb3NzLWxpbmtzIGJldHdlZW4gbmVpZ2hib3VycyAtLT4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjE0LjUiIHgyPSI5Ny41IiB5Mj0iODMuOCIgb3BhY2l0eT0iMC40NSIvPgogICAgPGxpbmUgeDE9Ijk3LjUiIHkxPSIzNi4yIiB4Mj0iMjIuNSIgeTI9IjgzLjgiIG9wYWNpdHk9IjAuNDUiLz4KICAgIDxsaW5lIHgxPSIyMi41IiB5MT0iMzYuMiIgeDI9IjYwIiB5Mj0iMTA1LjUiIG9wYWNpdHk9IjAuNDUiLz4KICA8L2c+CiAgPGcgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjI4Ij4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjIzIiB4Mj0iODkuNSIgeTI9Ijc5LjgiLz4KICAgIDxsaW5lIHgxPSI4OS41IiB5MT0iNDAuMiIgeDI9IjMwLjUiIHkyPSI3OS44Ii8+CiAgICA8bGluZSB4MT0iMzAuNSIgeTE9IjQwLjIiIHgyPSI2MCIgeTI9Ijk3Ii8+CiAgPC9nPgoKICA8IS0tIE5ldHdvcmsgbm9kZXMgb24gdGhlIGhleGFnb24gLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3NvZnRHbG93KSI+CiAgICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjE0LjUiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iOTcuNSIgY3k9IjM2LjIiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iOTcuNSIgY3k9IjgzLjgiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIxMDUuNSIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iODMuOCIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8Y2lyY2xlIGN4PSIyMi41IiBjeT0iMzYuMiIgcj0iMy4xIiBmaWxsPSIjRUZGRkZDIiBzdHJva2U9IiMyNUMyQjQiIHN0cm9rZS13aWR0aD0iMS4xIi8+CiAgICA8IS0tIHNtYWxsZXIgbWlkLW5ldHdvcmsgcG9pbnRzIC0tPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMS43IiBmaWxsPSIjMjVDMkI0Ii8+CiAgICA8Y2lyY2xlIGN4PSI3OSIgY3k9IjQ4IiByPSIxLjciIGZpbGw9IiMyNUMyQjQiLz4KICAgIDxjaXJjbGUgY3g9Ijc5IiBjeT0iNzIiIHI9IjEuNyIgZmlsbD0iIzI1QzJCNCIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI4MyIgcj0iMS43IiBmaWxsPSIjMjVDMkI0Ii8+CiAgICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjcyIiByPSIxLjciIGZpbGw9IiMyNUMyQjQiLz4KICAgIDxjaXJjbGUgY3g9IjQxIiBjeT0iNDgiIHI9IjEuNyIgZmlsbD0iIzI1QzJCNCIvPgogIDwvZz4KCiAgPCEtLSBDb21wYXNzIHN0YXIg4oCUIHNvZnQgZ2xvdyBjb3B5IHVuZGVybmVhdGggLS0+CiAgPGcgZmlsdGVyPSJ1cmwoI3N0YXJHbG93KSIgb3BhY2l0eT0iMC45Ij4KICAgIDxwYXRoIGQ9Ik02MCAzMCBMNjUuMiA1NC44IEw5MCA2MCBMNjUuMiA2NS4yIEw2MCA5MCBMNTQuOCA2NS4yIEwzMCA2MCBMNTQuOCA1NC44IFoiIGZpbGw9IiNGRkVGQzQiLz4KICAgIDxwYXRoIGQ9Ik02MCA0MS41IEw2My42IDU2LjQgTDc4LjUgNjAgTDYzLjYgNjMuNiBMNjAgNzguNSBMNTYuNCA2My42IEw0MS41IDYwIEw1Ni40IDU2LjQgWiIgZmlsbD0iI0ZGRjhFNyIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNjAgNjApIiBvcGFjaXR5PSIwLjkyIi8+CiAgPC9nPgogIDwhLS0gQ29tcGFzcyBzdGFyIOKAlCBjcmlzcCB3YXJtLXdoaXRlIGNvcmUgLS0+CiAgPHBhdGggZD0iTTYwIDMwIEw2NS4yIDU0LjggTDkwIDYwIEw2NS4yIDY1LjIgTDYwIDkwIEw1NC44IDY1LjIgTDMwIDYwIEw1NC44IDU0LjggWiIgZmlsbD0iI0ZGRkJFQiIgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik02MCA0MS41IEw2My42IDU2LjQgTDc4LjUgNjAgTDYzLjYgNjMuNiBMNjAgNzguNSBMNTYuNCA2My42IEw0MS41IDYwIEw1Ni40IDU2LjQgWiIgZmlsbD0iI0ZGRkZGRiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNjAgNjApIiBvcGFjaXR5PSIwLjk1Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNC42IiBmaWxsPSIjMjAyNjRFIiBzdHJva2U9IiNGRkZCRUIiIHN0cm9rZS13aWR0aD0iMS40Ii8+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMS45IiBmaWxsPSIjRkZGQkVCIi8+Cjwvc3ZnPgo=" alt="" width="46" height="46" aria-hidden="true" /></div><span class="avatar-name avatar-name-pplx">Perplexity</span></div>`
       : seat === 'gemini'
       ? `<div class="avatar-col"><div class="avatar avatar-img"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJHZW1pbmkgYXZhdGFyIOKAlCB0d2luIHN0YXJzLCBvbmUgc2t5IGJsdWUgYW5kIG9uZSB3YXJtIHllbGxvdywgaW4gYSBjaXJjdWxhciBuZXR3b3JrIG9uIGRhcmsgbmF2eSI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iMzglIiByPSI3OCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMkEzMjY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iNTIlIiBzdG9wLWNvbG9yPSIjMjAyNjRFIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzEyMTYyRiIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iY29yZUdsb3ciIGN4PSI1MCUiIGN5PSI1MCUiIHI9IjUwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNEQ0VCRkYiIHN0b3Atb3BhY2l0eT0iMC41NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjQ1JSIgc3RvcC1jb2xvcj0iI0ZGRTlCOCIgc3RvcC1vcGFjaXR5PSIwLjIyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0ZGRTlCOCIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyaW5nTGluZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM3RkE4REMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1NSUiIHN0b3AtY29sb3I9IiM1QjhFQzQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMjVDMkI0Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic29mdEdsb3ciIHg9Ii00MCUiIHk9Ii00MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjE4MCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIyLjIiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8ZmlsdGVyIGlkPSJzdGFyR2xvdyIgeD0iLTYwJSIgeT0iLTYwJSIgd2lkdGg9IjIyMCUiIGhlaWdodD0iMjIwJSI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMiIHJlc3VsdD0iYiIvPgogICAgICA8ZmVNZXJnZT4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49ImIiLz4KICAgICAgICA8ZmVNZXJnZU5vZGUgaW49IlNvdXJjZUdyYXBoaWMiLz4KICAgICAgPC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgICA8c3R5bGU+CiAgICAgIC5zdGFyLWJsdWUsIC5zdGFyLXllbGxvdyB7CiAgICAgICAgdHJhbnNmb3JtLWJveDogZmlsbC1ib3g7CiAgICAgICAgdHJhbnNmb3JtLW9yaWdpbjogY2VudGVyOwogICAgICAgIHdpbGwtY2hhbmdlOiB0cmFuc2Zvcm07CiAgICAgIH0KICAgICAgLnN0YXItYmx1ZSB7IGFuaW1hdGlvbjogZHJpZnQtYmx1ZSA4cyBlYXNlLWluLW91dCBpbmZpbml0ZTsgfQogICAgICAuc3Rhci15ZWxsb3cgeyBhbmltYXRpb246IGRyaWZ0LXllbGxvdyA4cyBlYXNlLWluLW91dCBpbmZpbml0ZTsgfQogICAgICBAa2V5ZnJhbWVzIGRyaWZ0LWJsdWUgewogICAgICAgIDAlLCAxMDAlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoMCwgMCkgcm90YXRlKDBkZWcpOyB9CiAgICAgICAgMjUlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoMS42cHgsIC0yLjJweCkgcm90YXRlKDRkZWcpOyB9CiAgICAgICAgNTAlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoMC40cHgsIC0zLjJweCkgcm90YXRlKDBkZWcpOyB9CiAgICAgICAgNzUlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTEuNnB4LCAtMS4ycHgpIHJvdGF0ZSgtNGRlZyk7IH0KICAgICAgfQogICAgICBAa2V5ZnJhbWVzIGRyaWZ0LXllbGxvdyB7CiAgICAgICAgMCUsIDEwMCUgeyB0cmFuc2Zvcm06IHRyYW5zbGF0ZSgwLCAwKSByb3RhdGUoMGRlZyk7IH0KICAgICAgICAyNSUgeyB0cmFuc2Zvcm06IHRyYW5zbGF0ZSgtMS42cHgsIDEuNHB4KSByb3RhdGUoLTRkZWcpOyB9CiAgICAgICAgNTAlIHsgdHJhbnNmb3JtOiB0cmFuc2xhdGUoLTAuNHB4LCAzcHgpIHJvdGF0ZSgwZGVnKTsgfQogICAgICAgIDc1JSB7IHRyYW5zZm9ybTogdHJhbnNsYXRlKDEuNnB4LCAxLjJweCkgcm90YXRlKDRkZWcpOyB9CiAgICAgIH0KICAgICAgQG1lZGlhIChwcmVmZXJzLXJlZHVjZWQtbW90aW9uOiByZWR1Y2UpIHsKICAgICAgICAuc3Rhci1ibHVlLCAuc3Rhci15ZWxsb3cgeyBhbmltYXRpb246IG5vbmU7IH0KICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CgogIDwhLS0gRGFyayBuYXZ5IGNpcmNsZSAtLT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI1OSIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI1OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utb3BhY2l0eT0iMC4yNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CgogIDwhLS0gQW1iaWVudCBjb3JlIGdsb3cgLS0+CiAgPGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzYiIGZpbGw9InVybCgjY29yZUdsb3cpIi8+CgogIDwhLS0gQ2lyY3VsYXIgbmV0d29yayBmcmFtZSDigJQgb3V0ZXIgYW5kIGlubmVyIHJpbmdzLCBsaWtlIFBlcnBsZXhpdHkncyBoZXhhZ29uIGJ1dCByb3VuZCAtLT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NS41IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcmluZ0xpbmUpIiBzdHJva2Utd2lkdGg9IjEuMzUiIG9wYWNpdHk9IjAuOTUiLz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIzNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utd2lkdGg9IjAuNzUiIG9wYWNpdHk9IjAuMzgiLz4KCiAgPCEtLSBOZXR3b3JrOiB0aGluIGludGVybG9ja2luZyBsaW5lcyBsaW5raW5nIHJpbmcgcG9pbnRzIHRvIHRoZSBjZW50cmUgYnJpZGdlIC0tPgogIDxnIHN0cm9rZT0iI0E5QzhFRSIgc3Ryb2tlLXdpZHRoPSIwLjg1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSI2MCIgeTI9IjE0LjUiLz4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iOTkuNCIgeTI9IjM3LjMiLz4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iOTkuNCIgeTI9IjgyLjciLz4KICAgIDxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iNjAiIHkyPSIxMDUuNSIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSIyMC42IiB5Mj0iODIuNyIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iNjAiIHgyPSIyMC42IiB5Mj0iMzcuMyIvPgogICAgPGxpbmUgeDE9IjYwIiB5MT0iMTQuNSIgeDI9Ijk5LjQiIHkyPSI4Mi43IiBvcGFjaXR5PSIwLjQ1Ii8+CiAgICA8bGluZSB4MT0iOTkuNCIgeTE9IjM3LjMiIHgyPSIyMC42IiB5Mj0iODIuNyIgb3BhY2l0eT0iMC40NSIvPgogICAgPGxpbmUgeDE9IjIwLjYiIHkxPSIzNy4zIiB4Mj0iNjAiIHkyPSIxMDUuNSIgb3BhY2l0eT0iMC40NSIvPgogICAgPCEtLSB0aGUgbGluayBiZXR3ZWVuIHRoZSB0d2lucyAtLT4KICAgIDxsaW5lIHgxPSI0NCIgeTE9IjYwIiB4Mj0iNzYiIHkyPSI2MCIgc3Ryb2tlPSIjRkZGM0Q2IiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9IjAuOCIvPgogIDwvZz4KCiAgPCEtLSBOZXR3b3JrIG5vZGVzIG9uIHRoZSByaW5nIC0tPgogIDxnIGZpbHRlcj0idXJsKCNzb2Z0R2xvdykiPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIxNC41IiByPSIzLjEiIGZpbGw9IiNFRkZGRkMiIHN0cm9rZT0iIzdGQThEQyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9Ijk5LjQiIGN5PSIzNy4zIiByPSIzLjEiIGZpbGw9IiNFRkZGRkMiIHN0cm9rZT0iIzdGQThEQyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9Ijk5LjQiIGN5PSI4Mi43IiByPSIzLjEiIGZpbGw9IiNFRkZGRkMiIHN0cm9rZT0iIzI1QzJCNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICAgIDxjaXJjbGUgY3g9IjYwIiBjeT0iMTA1LjUiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjMjVDMkI0IiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iMjAuNiIgY3k9IjgyLjciIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iMjAuNiIgY3k9IjM3LjMiIHI9IjMuMSIgZmlsbD0iI0VGRkZGQyIgc3Ryb2tlPSIjN0ZBOERDIiBzdHJva2Utd2lkdGg9IjEuMSIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSIzNyIgcj0iMS43IiBmaWxsPSIjN0ZBOERDIi8+CiAgICA8Y2lyY2xlIGN4PSI3OSIgY3k9IjQ4IiByPSIxLjciIGZpbGw9IiM3RkE4REMiLz4KICAgIDxjaXJjbGUgY3g9Ijc5IiBjeT0iNzIiIHI9IjEuNyIgZmlsbD0iI0ZGRDkzRCIvPgogICAgPGNpcmNsZSBjeD0iNjAiIGN5PSI4MyIgcj0iMS43IiBmaWxsPSIjRkZEOTNEIi8+CiAgICA8Y2lyY2xlIGN4PSI0MSIgY3k9IjcyIiByPSIxLjciIGZpbGw9IiM3RkE4REMiLz4KICAgIDxjaXJjbGUgY3g9IjQxIiBjeT0iNDgiIHI9IjEuNyIgZmlsbD0iI0ZGRDkzRCIvPgogIDwvZz4KCiAgPCEtLSBUd2luIHN0YXIg4oCUIHNreSBibHVlIChsZWZ0IHR3aW4pLiBTbG93IGRyaWZ0IHZpYSBDU1MgYWJvdmUuIC0tPgogIDxnIGNsYXNzPSJzdGFyLWJsdWUiPgogICAgPGcgZmlsdGVyPSJ1cmwoI3N0YXJHbG93KSIgb3BhY2l0eT0iMC45Ij4KICAgICAgPHBhdGggZD0iTTQ0IDM4IEw0OC4yIDU1LjggTDY2IDYwIEw0OC4yIDY0LjIgTDQ0IDgyIEwzOS44IDY0LjIgTDIyIDYwIEwzOS44IDU1LjggWiIgZmlsbD0iIzdGQThEQyIvPgogICAgPC9nPgogICAgPHBhdGggZD0iTTQ0IDM4IEw0OC4yIDU1LjggTDY2IDYwIEw0OC4yIDY0LjIgTDQ0IDgyIEwzOS44IDY0LjIgTDIyIDYwIEwzOS44IDU1LjggWiIgZmlsbD0iI0E5Q0ZGRiIgc3Ryb2tlPSIjRENFQkZGIiBzdHJva2Utd2lkdGg9IjAuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTQ0IDQ3IEw0Ni40IDU3LjYgTDU3IDYwIEw0Ni40IDYyLjQgTDQ0IDczIEw0MS42IDYyLjQgTDMxIDYwIEw0MS42IDU3LjYgWiIgZmlsbD0iI0VBRjNGRiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgNDQgNjApIiBvcGFjaXR5PSIwLjkyIi8+CiAgICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjYwIiByPSIzLjYiIGZpbGw9IiMyMDI2NEUiIHN0cm9rZT0iI0VBRjNGRiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICAgIDxjaXJjbGUgY3g9IjQ0IiBjeT0iNjAiIHI9IjEuNSIgZmlsbD0iI0VBRjNGRiIvPgogIDwvZz4KCiAgPCEtLSBUd2luIHN0YXIg4oCUIHdhcm0geWVsbG93IChyaWdodCB0d2luKS4gU2xvdyBkcmlmdCwgb3Bwb3NpdGUgcGhhc2UuIC0tPgogIDxnIGNsYXNzPSJzdGFyLXllbGxvdyI+CiAgICA8ZyBmaWx0ZXI9InVybCgjc3Rhckdsb3cpIiBvcGFjaXR5PSIwLjkiPgogICAgICA8cGF0aCBkPSJNNzYgMzggTDgwLjIgNTUuOCBMOTggNjAgTDgwLjIgNjQuMiBMNzYgODIgTDcxLjggNjQuMiBMNTQgNjAgTDcxLjggNTUuOCBaIiBmaWxsPSIjRkZEOTNEIi8+CiAgICA8L2c+CiAgICA8cGF0aCBkPSJNNzYgMzggTDgwLjIgNTUuOCBMOTggNjAgTDgwLjIgNjQuMiBMNzYgODIgTDcxLjggNjQuMiBMNTQgNjAgTDcxLjggNTUuOCBaIiBmaWxsPSIjRkZFMDY2IiBzdHJva2U9IiNGRkYzRDYiIHN0cm9rZS13aWR0aD0iMC42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNNzYgNDcgTDc4LjQgNTcuNiBMODkgNjAgTDc4LjQgNjIuNCBMNzYgNzMgTDczLjYgNjIuNCBMNjMgNjAgTDczLjYgNTcuNiBaIiBmaWxsPSIjRkZGQkVCIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSA3NiA2MCkiIG9wYWNpdHk9IjAuOTIiLz4KICAgIDxjaXJjbGUgY3g9Ijc2IiBjeT0iNjAiIHI9IjMuNiIgZmlsbD0iIzIwMjY0RSIgc3Ryb2tlPSIjRkZGQkVCIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogICAgPGNpcmNsZSBjeD0iNzYiIGN5PSI2MCIgcj0iMS41IiBmaWxsPSIjRkZGQkVCIi8+CiAgPC9nPgoKICA8IS0tIENlbnRyZSBicmlkZ2Ugbm9kZSB3aGVyZSB0aGUgdHdpbnMgbGluayAtLT4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSIyLjQiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzIwMjY0RSIgc3Ryb2tlLXdpZHRoPSIwLjgiLz4KPC9zdmc+Cg==" alt="" width="46" height="46" aria-hidden="true" /></div><span class="avatar-name avatar-name-gem">Gemini</span></div>`
-      : (seat === 'user' && settings.profilePicture
-        ? `<div class="avatar avatar-img"><img src="${escapeHtml(settings.profilePicture)}" alt="" /></div>`
+      : (seat === 'user' && displayPicture()
+        ? `<div class="avatar avatar-img"><img src="${escapeHtml(displayPicture())}" alt="" /></div>`
         : `<div class="avatar" aria-hidden="true">${escapeHtml(initial)}</div>`);
     wrap.innerHTML =
       avatarHtml +
@@ -3331,7 +3663,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
 
   function renderSeatChips() {
     const chips = [
-      { id: 'user', label: settings.userName, ready: true },
+      { id: 'user', label: displayName(), ready: true },
       { id: 'perplexity', label: 'Perplexity', ready: keyFor('perplexity') },
       { id: 'gemini', label: 'Gemini', ready: keyFor('gemini') },
     ];
@@ -3856,7 +4188,7 @@ html[lang='fa'] .field input[type='password'] { direction: ltr; text-align: left
   }
 
   function systemPromptFor(seat) {
-    const director = settings.userName;
+    const director = displayName();
     const other = seat === 'gemini' ? 'Perplexity Computer' : 'Gemini';
     const persona = seat === 'gemini' ? settings.geminiPersona : settings.pplxPersona;
     const crossTalk = settings.crossTalk;
@@ -4440,7 +4772,7 @@ ${langRule}`;
     const aiText = attachments.length
       ? (text ? text + '\n' : '') + '[Attached files: ' + attachments.map((a) => a.name).join(', ') + ']'
       : text;
-    pushMessage({ seat: 'user', name: settings.userName, text, attachments, mode, aiText });
+    pushMessage({ seat: 'user', name: displayName(), text, attachments, mode, aiText });
 
     let targets = [];
     if (mode === 'guide') {
@@ -4618,7 +4950,10 @@ ${langRule}`;
   }
 
   function loadSettingsIntoDom() {
-    $('#setUserName').value = settings.userName;
+    const nameInput = $('#setUserName');
+    nameInput.value = displayName();
+    // While signed in, the account owns the name — change it in Account.
+    nameInput.disabled = !!accountUser;
     renderProfilePicPreview();
     applyDirectorBubbleColor();
     $('#setGeminiModel').value = settings.geminiModel;
@@ -4720,7 +5055,7 @@ ${langRule}`;
     els.settingsDrawer.classList.remove('open');
     els.settingsDrawer.setAttribute('aria-hidden', 'true');
     els.drawerScrim.hidden = true;
-    if ((!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open'))) document.body.style.overflow = '';
+    if ((!els.libraryDrawer || !els.libraryDrawer.classList.contains('open')) && (!els.ideasDrawer || !els.ideasDrawer.classList.contains('open')) && (!els.accountDrawer || !els.accountDrawer.classList.contains('open'))) document.body.style.overflow = '';
   }
 
   /* ---------------- composer helpers ---------------- */
@@ -4799,6 +5134,40 @@ ${langRule}`;
     if (els.btnIdeas) els.btnIdeas.addEventListener('click', openIdeas);
     if (els.btnCloseIdeas) els.btnCloseIdeas.addEventListener('click', closeIdeas);
     if (els.ideasScrim) els.ideasScrim.addEventListener('click', closeIdeas);
+    // Account: open from the expanded menu, close via X / scrim / Escape.
+    if (els.btnAccount) els.btnAccount.addEventListener('click', openAccount);
+    if (els.btnCloseAccount) els.btnCloseAccount.addEventListener('click', closeAccount);
+    if (els.accountScrim) els.accountScrim.addEventListener('click', closeAccount);
+    const tabSignup = document.getElementById('accountTabSignup');
+    const tabLogin = document.getElementById('accountTabLogin');
+    if (tabSignup) tabSignup.addEventListener('click', () => setAccountTab('signup'));
+    if (tabLogin) tabLogin.addEventListener('click', () => setAccountTab('login'));
+    const signupForm = document.getElementById('accountSignupForm');
+    const loginForm = document.getElementById('accountLoginForm');
+    const profileForm = document.getElementById('accountProfileForm');
+    if (signupForm) signupForm.addEventListener('submit', submitSignup);
+    if (loginForm) loginForm.addEventListener('submit', submitLogin);
+    if (profileForm) profileForm.addEventListener('submit', submitAccountProfile);
+    const btnLogout = document.getElementById('btnLogout');
+    if (btnLogout) btnLogout.addEventListener('click', logoutAccount);
+    // Account profile picture: upload / remove (Account drawer)
+    const accPicInput = document.getElementById('accountPicInput');
+    const btnUploadAccPic = document.getElementById('btnUploadAccountPic');
+    const btnRemoveAccPic = document.getElementById('btnRemoveAccountPic');
+    if (btnUploadAccPic && accPicInput) {
+      btnUploadAccPic.addEventListener('click', () => accPicInput.click());
+      accPicInput.addEventListener('change', async () => {
+        const file = accPicInput.files && accPicInput.files[0];
+        accPicInput.value = '';
+        if (!file) return;
+        if (file.size > 500 * 1024) { toast(t('attachTooBig')); return; }
+        try {
+          const dataUrl = await readFileAsDataUrl(file);
+          await updateAccountPicture(dataUrl);
+        } catch (e) { toast(t('attachTooBig')); }
+      });
+    }
+    if (btnRemoveAccPic) btnRemoveAccPic.addEventListener('click', () => updateAccountPicture(''));
     if (els.ideasForm) els.ideasForm.addEventListener('submit', submitIdea);
     document.querySelectorAll('.ideas-sort-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -4844,6 +5213,7 @@ ${langRule}`;
       if (e.key !== 'Escape') return;
       if (els.settingsDrawer.classList.contains('open')) closeSettings();
       else if (els.ideasDrawer && els.ideasDrawer.classList.contains('open')) closeIdeas();
+      else if (els.accountDrawer && els.accountDrawer.classList.contains('open')) closeAccount();
       else if (els.libraryDrawer && els.libraryDrawer.classList.contains('open')) closeLibrary();
       else if (navExpanded) setNavExpanded(false);
     });
@@ -4948,7 +5318,10 @@ ${langRule}`;
         if (!file) return;
         if (file.size > 500 * 1024) { toast(t('attachTooBig')); return; }
         try {
-          settings.profilePicture = await readFileAsDataUrl(file);
+          const dataUrl = await readFileAsDataUrl(file);
+          // Signed in? The account owns the picture — save it there.
+          if (accountUser) { await updateAccountPicture(dataUrl); return; }
+          settings.profilePicture = dataUrl;
           persistSettings();
           renderProfilePicPreview();
         } catch (e) { toast(t('attachTooBig')); }
@@ -4956,6 +5329,7 @@ ${langRule}`;
     }
     if (btnRemovePic) {
       btnRemovePic.addEventListener('click', () => {
+        if (accountUser) { updateAccountPicture(''); return; }
         settings.profilePicture = '';
         persistSettings();
         renderProfilePicPreview();
@@ -5045,11 +5419,14 @@ ${langRule}`;
     if (els.btnCloseSettings) els.btnCloseSettings.setAttribute('aria-label', t('closeSettings'));
     if (els.btnCloseLibrary) els.btnCloseLibrary.setAttribute('aria-label', t('closeLibrary'));
     if (els.btnCloseIdeas) els.btnCloseIdeas.setAttribute('aria-label', t('closeIdeas'));
+    if (els.btnCloseAccount) els.btnCloseAccount.setAttribute('aria-label', t('closeAccount'));
     if (els.btnLibrary) els.btnLibrary.setAttribute('title', t('libraryBtnTitle'));
     if (els.btnIdeas) els.btnIdeas.setAttribute('title', t('ideas'));
+    if (els.btnAccount) els.btnAccount.setAttribute('title', t('account'));
     if (els.settingsDrawer) els.settingsDrawer.setAttribute('aria-label', t('settings'));
     if (els.libraryDrawer) els.libraryDrawer.setAttribute('aria-label', t('libraryAria'));
     if (els.ideasDrawer) els.ideasDrawer.setAttribute('aria-label', t('ideasAria'));
+    if (els.accountDrawer) els.accountDrawer.setAttribute('aria-label', t('accountAria'));
     if (els.ideasDrawer && els.ideasDrawer.classList.contains('open')) renderIdeas();
     if (els.seatChips) els.seatChips.setAttribute('aria-label', t('participants'));
     if (els.seatChipsPanel) els.seatChipsPanel.setAttribute('aria-label', t('participants'));
@@ -5102,6 +5479,7 @@ ${langRule}`;
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     applyTheme(settings.theme || (prefersDark ? 'dark' : 'light'));
     refreshServerKeys(); // ask the server which AI keys are set up
+    restoreAuth(); // restore a saved account session, if there is one
     // Reflect a restored voices on/off choice on the toggle button.
     els.btnTts.setAttribute('aria-pressed', String(settings.ttsEnabled));
     els.btnTts.setAttribute('aria-label', settings.ttsEnabled ? t('ttsOffLabel') : t('ttsOnLabel'));

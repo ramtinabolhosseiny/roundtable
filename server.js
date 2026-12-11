@@ -20,6 +20,7 @@
 require('dotenv').config();
 
 const express = require('express');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { Readable } = require('node:stream');
@@ -215,6 +216,197 @@ app.post('/api/ideas/:id/comments', rateLimit, (req, res) => {
   idea.comments.push(comment);
   saveIdeas();
   return res.status(201).json({ comment });
+});
+
+/* ------------------------------------------------------------------ */
+/* Accounts — email + password sign up / log in                       */
+/*                                                                     */
+/* Users live on the server so a name and profile picture follow a    */
+/* person across devices. Stored in memory and persisted to           */
+/* data/users.json (same pattern as ideas; data/ is git-ignored).     */
+/* Passwords are hashed with Node's built-in scrypt (random salt     */
+/* per user) and are NEVER stored, logged, or returned. Sessions are  */
+/* random tokens stored server-side, valid 30 days. Guests can still  */
+/* use the whole site without an account — login is optional.         */
+/*                                                                     */
+/* NOTE: on Render's free plan the server filesystem is ephemeral —   */
+/* data/users.json can be lost on a redeploy or instance restart,     */
+/* which would delete accounts. A real database is needed before      */
+/* accounts can be promised as permanent.                             */
+/* ------------------------------------------------------------------ */
+const USERS_FILE = path.join(__dirname, 'data', 'users.json');
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const PROFILE_PIC_MAX_CHARS = 700000; // ~500 KB image as a data URL
+
+let users = [];
+try {
+  const parsed = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+  if (Array.isArray(parsed)) {
+    users = parsed.filter((u) => u && typeof u.id === 'string' && typeof u.email === 'string' && typeof u.passwordHash === 'string');
+  }
+} catch (e) { /* no saved users yet — start empty */ }
+
+let usersSave = Promise.resolve();
+function saveUsers() {
+  const snapshot = JSON.stringify(users);
+  usersSave = usersSave
+    .then(() => fs.promises.mkdir(path.join(__dirname, 'data'), { recursive: true }))
+    .then(() => fs.promises.writeFile(USERS_FILE, snapshot, 'utf8'))
+    .catch(() => {});
+  return usersSave;
+}
+
+// Sessions: token -> { userId, createdAt }. Tokens are random and
+// only ever travel in an Authorization: Bearer header or a JSON body.
+const sessions = new Map();
+function newSession(userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { userId, createdAt: Date.now() });
+  return token;
+}
+function userForToken(token) {
+  if (typeof token !== 'string' || !token) return null;
+  const sess = sessions.get(token);
+  if (!sess) return null;
+  if (Date.now() - sess.createdAt > SESSION_TTL_MS) { sessions.delete(token); return null; }
+  return users.find((u) => u.id === sess.userId) || null;
+}
+function bearerToken(req) {
+  const h = req.headers && req.headers.authorization;
+  if (typeof h === 'string' && h.startsWith('Bearer ')) return h.slice(7).trim();
+  return '';
+}
+function publicUser(u) {
+  return { id: u.id, email: u.email, name: u.name, profilePicture: u.profilePicture || '', createdAt: u.createdAt };
+}
+
+// scrypt with a random salt per user: "scrypt:<saltHex>:<hashHex>".
+function hashPassword(password) {
+  const salt = crypto.randomBytes(32);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return `scrypt:${salt.toString('hex')}:${hash.toString('hex')}`;
+}
+function checkPassword(password, stored) {
+  try {
+    const parts = String(stored).split(':');
+    if (parts.length !== 3 || parts[0] !== 'scrypt') return false;
+    const salt = Buffer.from(parts[1], 'hex');
+    const expected = Buffer.from(parts[2], 'hex');
+    const actual = crypto.scryptSync(password, salt, 64);
+    if (actual.length !== expected.length) return false;
+    return crypto.timingSafeEqual(actual, expected);
+  } catch (e) { return false; }
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function newUserId() {
+  return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+// Stricter abuse protection for auth: 10 attempts per 15 minutes per IP.
+// Separate from the general 120/min limiter so a locked-out login
+// never blocks the rest of the site.
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_MAX = 10;
+const authBuckets = new Map(); // ip -> { count, resetAt }
+function authRateLimit(req, res, next) {
+  const now = Date.now();
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  let bucket = authBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 0, resetAt: now + AUTH_WINDOW_MS };
+    authBuckets.set(ip, bucket);
+  }
+  bucket.count += 1;
+  if (bucket.count > AUTH_MAX) {
+    res.setHeader('Retry-After', Math.ceil((bucket.resetAt - now) / 1000));
+    return res.status(429).json({
+      error: { message: 'Too many sign-in attempts — please wait a while and try again.', code: 'rate_limited' },
+    });
+  }
+  next();
+}
+
+app.post('/api/auth/signup', authRateLimit, (req, res) => {
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+  if (!EMAIL_RE.test(email)) {
+    return res.status(400).json({ error: { message: 'Enter a valid email address.', code: 'bad_email' } });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: { message: 'Password must be at least 8 characters.', code: 'bad_password' } });
+  }
+  if (!name || name.length > 60) {
+    return res.status(400).json({ error: { message: 'Name must be 1–60 characters.', code: 'bad_name' } });
+  }
+  if (users.some((u) => u.email === email)) {
+    return res.status(409).json({ error: { message: 'An account with that email already exists — try logging in.', code: 'email_taken' } });
+  }
+  const user = { id: newUserId(), email, name, passwordHash: hashPassword(password), profilePicture: '', createdAt: Date.now() };
+  users.push(user);
+  saveUsers();
+  const token = newSession(user.id);
+  return res.status(201).json({ token, user: publicUser(user) });
+});
+
+app.post('/api/auth/login', authRateLimit, (req, res) => {
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body.password === 'string' ? req.body.password : '';
+  const user = users.find((u) => u.email === email);
+  // Generic message on purpose — never say whether the email or the
+  // password was the wrong one.
+  if (!user || !checkPassword(password, user.passwordHash)) {
+    return res.status(401).json({ error: { message: 'Wrong email or password — try again.', code: 'bad_login' } });
+  }
+  const token = newSession(user.id);
+  return res.json({ token, user: publicUser(user) });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  const token = bearerToken(req) || (isObject(req.body) && typeof req.body.token === 'string' ? req.body.token : '');
+  if (token) sessions.delete(token);
+  return res.json({ ok: true });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const user = userForToken(bearerToken(req));
+  if (!user) {
+    return res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
+  }
+  return res.json({ user: publicUser(user) });
+});
+
+app.post('/api/auth/profile', (req, res) => {
+  const user = userForToken(bearerToken(req));
+  if (!user) {
+    return res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
+  }
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  if (req.body.name !== undefined) {
+    const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
+    if (!name || name.length > 60) {
+      return res.status(400).json({ error: { message: 'Name must be 1–60 characters.', code: 'bad_name' } });
+    }
+    user.name = name;
+  }
+  if (req.body.profilePicture !== undefined) {
+    const pic = req.body.profilePicture;
+    if (pic !== '' && (typeof pic !== 'string' || !/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(pic) || pic.length > PROFILE_PIC_MAX_CHARS)) {
+      return res.status(400).json({ error: { message: 'Profile picture must be an image under 500 KB.', code: 'bad_picture' } });
+    }
+    user.profilePicture = pic === '' ? '' : pic;
+  }
+  saveUsers();
+  return res.json({ user: publicUser(user) });
 });
 
 /* ------------------------------------------------------------------ */

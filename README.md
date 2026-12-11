@@ -158,4 +158,14 @@ better fit for long streamed answers.
 - The Ideas feed is shared: ideas, votes and comments are stored on the
   server (in memory, persisted to `data/ideas.json`, which is git-ignored)
   so every visitor sees the same feed. Votes are keyed by a random id
-  stored in each visitor's browser — there are no accounts.
+  stored in each visitor's browser.
+- Accounts are optional: visitors can sign up with an email + password
+  (POST /api/auth/signup, /api/auth/login, /api/auth/me, /api/auth/profile,
+  /api/auth/logout). Passwords are hashed with scrypt (random salt per
+  user) and never stored or returned; sessions are random tokens valid
+  30 days. A signed-in account's name and profile picture follow the
+  person across devices. Users are stored in memory + `data/users.json`
+  (git-ignored). **Warning: on Render's free plan the filesystem is
+  ephemeral — accounts in data/users.json can be lost on a redeploy or
+  instance restart. A real database is needed before accounts can be
+  promised as permanent.**
