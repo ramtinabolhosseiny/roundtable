@@ -158,8 +158,14 @@ async function initDb() {
       title TEXT NOT NULL,
       text TEXT NOT NULL,
       author TEXT NOT NULL,
+      owner_id TEXT NOT NULL DEFAULT '',
+      owner_voter_id TEXT NOT NULL DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    -- Existing databases (created before idea editing existed) gain
+    -- the owner columns without losing any ideas.
+    ALTER TABLE ideas ADD COLUMN IF NOT EXISTS owner_id TEXT NOT NULL DEFAULT '';
+    ALTER TABLE ideas ADD COLUMN IF NOT EXISTS owner_voter_id TEXT NOT NULL DEFAULT '';
     CREATE TABLE IF NOT EXISTS idea_votes (
       idea_id TEXT NOT NULL,
       voter_id TEXT NOT NULL,
@@ -331,6 +337,8 @@ async function listIdeas() {
     title: r.title,
     text: r.text,
     author: r.author,
+    ownerId: r.owner_id || '',
+    ownerVoterId: r.owner_voter_id || '',
     createdAt: new Date(r.created_at).getTime(),
     votes: votesByIdea[r.id] || {},
     comments: commentsByIdea[r.id] || [],
@@ -370,8 +378,8 @@ async function insertIdea(idea) {
     return idea;
   }
   await pool.query(
-    'INSERT INTO ideas (id, title, text, author, created_at) VALUES ($1, $2, $3, $4, $5)',
-    [idea.id, idea.title, idea.text, idea.author, new Date(idea.createdAt)],
+    'INSERT INTO ideas (id, title, text, author, owner_id, owner_voter_id, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+    [idea.id, idea.title, idea.text, idea.author, idea.ownerId || '', idea.ownerVoterId || '', new Date(idea.createdAt)],
   );
   const all = await listIdeas();
   while (all.length > IDEAS_MAX) {
@@ -442,8 +450,21 @@ function ideaScore(idea) {
   return likes - dislikes;
 }
 
-function publicIdea(idea, voterId) {
+/* Who may edit or delete an idea: the person who made it (their
+   logged-in account, or their browser's voter id for a guest), or
+   an admin. Ideas made before ownership was recorded have no owner
+   at all — only an admin may change those. Owner ids are NEVER
+   sent to the client; only the canEdit / canDelete flags are. */
+function canManageIdea(idea, user, voterId) {
+  if (user && user.isAdmin) return true;
+  if (user && idea.ownerId && user.id === idea.ownerId) return true;
+  if (voterId && idea.ownerVoterId && voterId === idea.ownerVoterId) return true;
+  return false;
+}
+
+function publicIdea(idea, voterId, user) {
   const { likes, dislikes } = ideaCounts(idea);
+  const can = canManageIdea(idea, user || null, voterId || '');
   return {
     id: idea.id,
     title: idea.title,
@@ -454,8 +475,23 @@ function publicIdea(idea, voterId) {
     dislikes,
     score: likes - dislikes,
     myVote: voterId && idea.votes ? (idea.votes[voterId] || 0) : 0,
+    canEdit: can,
+    canDelete: can,
     comments: (idea.comments || []).map((c) => ({ id: c.id, author: c.author, text: c.text, createdAt: c.createdAt })),
   };
+}
+
+async function updateIdea(id, title, text) {
+  if (!useDb) {
+    const idea = ideas.find((i) => i.id === id);
+    if (!idea) return null;
+    idea.title = title;
+    idea.text = text;
+    await saveIdeas();
+    return idea;
+  }
+  await pool.query('UPDATE ideas SET title = $2, text = $3 WHERE id = $1', [id, title, text]);
+  return getIdea(id);
 }
 
 let ideas = [];
@@ -502,7 +538,8 @@ app.get('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
   await ensureDb();
   const voterId = typeof req.query.voterId === 'string' ? req.query.voterId.slice(0, 100) : '';
   const sort = req.query.sort === 'new' ? 'new' : 'top';
-  const list = (await listIdeas()).map((i) => publicIdea(i, voterId));
+  const caller = await userForTokenAsync(bearerToken(req));
+  const list = (await listIdeas()).map((i) => publicIdea(i, voterId, caller));
   list.sort((a, b) => (sort === 'new' ? b.createdAt - a.createdAt : (b.score - a.score) || (b.createdAt - a.createdAt)));
   return res.json({ ideas: list });
 }));
@@ -519,9 +556,59 @@ app.post('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
   if (!title || !text || title.length > 120 || text.length > 2000) {
     return res.status(400).json({ error: { message: 'An idea needs a title (1–120 chars) and text (1–2000 chars).', code: 'bad_request' } });
   }
-  const idea = { id: newIdeaId(), title, text, author, createdAt: Date.now(), votes: {}, comments: [] };
+  // Record who made it, so only they (or an admin) can edit/delete
+  // it later: the logged-in account when signed in, otherwise the
+  // browser's voter id for a guest.
+  const creator = await userForTokenAsync(bearerToken(req));
+  const voterId = cleanStr(req.body.voterId, 100);
+  const idea = {
+    id: newIdeaId(), title, text, author, createdAt: Date.now(), votes: {}, comments: [],
+    ownerId: creator ? creator.id : '', ownerVoterId: creator ? '' : voterId,
+  };
   await insertIdea(idea);
-  return res.status(201).json({ idea: publicIdea(idea, '') });
+  return res.status(201).json({ idea: publicIdea(idea, voterId, creator) });
+}));
+
+/* Edit / delete an idea — only its owner (account or voter id) or
+   an admin. Banned accounts cannot edit or delete either. */
+app.patch('/api/ideas/:id', rateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
+  if (await rejectBannedToken(req, res)) return;
+  const idea = await getIdea(req.params.id);
+  if (!idea) {
+    return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
+  }
+  if (!isObject(req.body)) {
+    return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
+  }
+  const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+  const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
+  if (!title || !text || title.length > 120 || text.length > 2000) {
+    return res.status(400).json({ error: { message: 'An idea needs a title (1–120 chars) and text (1–2000 chars).', code: 'bad_request' } });
+  }
+  const caller = await userForTokenAsync(bearerToken(req));
+  const voterId = cleanStr(req.body.voterId, 100);
+  if (!canManageIdea(idea, caller, voterId)) {
+    return res.status(403).json({ error: { message: 'Only the person who posted this idea (or an admin) can edit it.', code: 'not_owner' } });
+  }
+  const updated = await updateIdea(idea.id, title, text);
+  return res.json({ idea: publicIdea(updated, voterId, caller) });
+}));
+
+app.delete('/api/ideas/:id', rateLimit, asyncHandler(async (req, res) => {
+  await ensureDb();
+  if (await rejectBannedToken(req, res)) return;
+  const idea = await getIdea(req.params.id);
+  if (!idea) {
+    return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
+  }
+  const voterId = cleanStr(isObject(req.body) ? req.body.voterId : req.query.voterId, 100);
+  const caller = await userForTokenAsync(bearerToken(req));
+  if (!canManageIdea(idea, caller, voterId)) {
+    return res.status(403).json({ error: { message: 'Only the person who posted this idea (or an admin) can delete it.', code: 'not_owner' } });
+  }
+  await deleteIdea(idea.id);
+  return res.json({ ok: true });
 }));
 
 app.post('/api/ideas/:id/vote', rateLimit, asyncHandler(async (req, res) => {
