@@ -843,6 +843,39 @@ app.post('/api/admin/users/:id/ban', asyncHandler(async (req, res) => {
   return res.json({ user: publicUser(target) });
 }));
 
+/* Admin backup: a downloadable copy of every account and idea, so
+   nothing is ever lost for good — e.g. if the free database expires.
+   Backup only; there is no restore endpoint. Password hashes,
+   session tokens and voterIds are NEVER included. */
+app.get('/api/admin/backup', asyncHandler(async (req, res) => {
+  await ensureDb();
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  const allUsers = await listUsers();
+  const allIdeas = await listIdeas();
+  const backup = {
+    exportedAt: new Date().toISOString(),
+    users: allUsers.map(publicUser),
+    ideas: allIdeas.map((idea) => {
+      const { likes, dislikes } = ideaCounts(idea);
+      return {
+        id: idea.id,
+        title: idea.title,
+        text: idea.text,
+        author: idea.author,
+        createdAt: idea.createdAt,
+        likes,
+        dislikes,
+        comments: (idea.comments || []).map((c) => ({ id: c.id, author: c.author, text: c.text, createdAt: c.createdAt })),
+      };
+    }),
+  };
+  const date = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="roundtable-backup-${date}.json"`);
+  return res.send(JSON.stringify(backup, null, 2));
+}));
+
 /* ------------------------------------------------------------------ */
 /* Status / health                                                     */
 /* ------------------------------------------------------------------ */
