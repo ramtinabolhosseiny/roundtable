@@ -141,8 +141,12 @@ async function initDb() {
       password_hash TEXT NOT NULL,
       profile_picture TEXT DEFAULT '',
       is_admin BOOLEAN DEFAULT FALSE,
+      banned BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    -- Existing databases (created before banning existed) gain the
+    -- column without losing any accounts.
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS banned BOOLEAN DEFAULT FALSE;
     CREATE TABLE IF NOT EXISTS sessions (
       token TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
@@ -201,6 +205,7 @@ function rowToUser(row) {
     passwordHash: row.password_hash,
     profilePicture: row.profile_picture || '',
     isAdmin: !!row.is_admin,
+    banned: !!row.banned,
     createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
   };
 }
@@ -221,8 +226,8 @@ async function findUserById(id) {
 async function createUser(user) {
   if (useDb) {
     await pool.query(
-      'INSERT INTO users (id, email, name, password_hash, profile_picture, is_admin, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-      [user.id, user.email, user.name, user.passwordHash, user.profilePicture || '', !!user.isAdmin, new Date(user.createdAt)],
+      'INSERT INTO users (id, email, name, password_hash, profile_picture, is_admin, banned, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+      [user.id, user.email, user.name, user.passwordHash, user.profilePicture || '', !!user.isAdmin, !!user.banned, new Date(user.createdAt)],
     );
     return user;
   }
@@ -235,8 +240,8 @@ async function createUser(user) {
 async function updateUser(user) {
   if (useDb) {
     await pool.query(
-      'UPDATE users SET name = $2, profile_picture = $3, is_admin = $4 WHERE id = $1',
-      [user.id, user.name, user.profilePicture || '', !!user.isAdmin],
+      'UPDATE users SET name = $2, profile_picture = $3, is_admin = $4, banned = $5 WHERE id = $1',
+      [user.id, user.name, user.profilePicture || '', !!user.isAdmin, !!user.banned],
     );
     return user;
   }
@@ -285,6 +290,24 @@ async function deleteSession(token) {
     return;
   }
   sessions.delete(token);
+}
+// Log a user out everywhere at once — used when they are banned,
+// so a ban takes effect immediately instead of at the next login.
+async function deleteSessionsForUser(userId) {
+  if (useDb) {
+    await pool.query('DELETE FROM sessions WHERE user_id = $1', [userId]);
+    return;
+  }
+  for (const [token, sess] of sessions) {
+    if (sess.userId === userId) sessions.delete(token);
+  }
+}
+async function listUsers() {
+  if (useDb) {
+    const { rows } = await pool.query('SELECT * FROM users ORDER BY created_at ASC');
+    return rows.map(rowToUser);
+  }
+  return users.slice();
 }
 
 /* ---- Ideas ---- */
@@ -461,6 +484,20 @@ function newIdeaId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
+// Ideas are open to guests, so this only applies when a request
+// carries a signed-in user's token: a banned account cannot post,
+// vote or comment, even though guests still can.
+async function rejectBannedToken(req, res) {
+  const token = bearerToken(req);
+  if (!token) return false;
+  const user = await userForTokenAsync(token);
+  if (user && user.banned) {
+    res.status(403).json({ error: { message: 'This account has been banned.', code: 'account_banned' } });
+    return true;
+  }
+  return false;
+}
+
 app.get('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
   await ensureDb();
   const voterId = typeof req.query.voterId === 'string' ? req.query.voterId.slice(0, 100) : '';
@@ -472,6 +509,7 @@ app.get('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
 
 app.post('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
   await ensureDb();
+  if (await rejectBannedToken(req, res)) return;
   if (!isObject(req.body)) {
     return res.status(400).json({ error: { message: 'Request body must be a JSON object.', code: 'bad_request' } });
   }
@@ -488,6 +526,7 @@ app.post('/api/ideas', rateLimit, asyncHandler(async (req, res) => {
 
 app.post('/api/ideas/:id/vote', rateLimit, asyncHandler(async (req, res) => {
   await ensureDb();
+  if (await rejectBannedToken(req, res)) return;
   const idea = await getIdea(req.params.id);
   if (!idea) {
     return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
@@ -518,6 +557,7 @@ app.post('/api/ideas/:id/vote', rateLimit, asyncHandler(async (req, res) => {
 
 app.post('/api/ideas/:id/comments', rateLimit, asyncHandler(async (req, res) => {
   await ensureDb();
+  if (await rejectBannedToken(req, res)) return;
   const idea = await getIdea(req.params.id);
   if (!idea) {
     return res.status(404).json({ error: { message: 'Idea not found.', code: 'not_found' } });
@@ -595,7 +635,7 @@ function bearerToken(req) {
   return '';
 }
 function publicUser(u) {
-  return { id: u.id, email: u.email, name: u.name, profilePicture: u.profilePicture || '', isAdmin: !!u.isAdmin, createdAt: u.createdAt };
+  return { id: u.id, email: u.email, name: u.name, profilePicture: u.profilePicture || '', isAdmin: !!u.isAdmin, banned: !!u.banned, createdAt: u.createdAt };
 }
 
 // scrypt with a random salt per user: "scrypt:<saltHex>:<hashHex>".
@@ -665,7 +705,7 @@ app.post('/api/auth/signup', authRateLimit, asyncHandler(async (req, res) => {
   if (await findUserByEmail(email)) {
     return res.status(409).json({ error: { message: 'An account with that email already exists — try logging in.', code: 'email_taken' } });
   }
-  const user = { id: newUserId(), email, name, passwordHash: hashPassword(password), profilePicture: '', isAdmin: isAdminEmail(email), createdAt: Date.now() };
+  const user = { id: newUserId(), email, name, passwordHash: hashPassword(password), profilePicture: '', isAdmin: isAdminEmail(email), banned: false, createdAt: Date.now() };
   await createUser(user);
   const token = await createSession(user.id);
   return res.status(201).json({ token, user: publicUser(user) });
@@ -683,6 +723,9 @@ app.post('/api/auth/login', authRateLimit, asyncHandler(async (req, res) => {
   // password was the wrong one.
   if (!user || !checkPassword(password, user.passwordHash)) {
     return res.status(401).json({ error: { message: 'Wrong email or password — try again.', code: 'bad_login' } });
+  }
+  if (user.banned) {
+    return res.status(403).json({ error: { message: 'This account has been banned.', code: 'account_banned' } });
   }
   await syncAdmin(user);
   const token = await createSession(user.id);
@@ -702,6 +745,9 @@ app.get('/api/auth/me', asyncHandler(async (req, res) => {
   if (!user) {
     return res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
   }
+  if (user.banned) {
+    return res.status(403).json({ error: { message: 'This account has been banned.', code: 'account_banned' } });
+  }
   await syncAdmin(user);
   return res.json({ user: publicUser(user) });
 }));
@@ -711,6 +757,9 @@ app.post('/api/auth/profile', asyncHandler(async (req, res) => {
   const user = await userForTokenAsync(bearerToken(req));
   if (!user) {
     return res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
+  }
+  if (user.banned) {
+    return res.status(403).json({ error: { message: 'This account has been banned.', code: 'account_banned' } });
   }
   await syncAdmin(user);
   if (!isObject(req.body)) {
@@ -732,6 +781,66 @@ app.post('/api/auth/profile', asyncHandler(async (req, res) => {
   }
   await updateUser(user);
   return res.json({ user: publicUser(user) });
+}));
+
+/* ------------------------------------------------------------------ */
+/* Admin — manage accounts (ban / unban)                              */
+/*                                                                     */
+/* Admin-only: every route here checks the Bearer token and requires  */
+/* isAdmin. Banning logs the person out immediately (all their        */
+/* sessions are deleted) and they can no longer log in. An admin      */
+/* can never ban themselves or another admin. Password hashes are     */
+/* never returned.                                                     */
+/* ------------------------------------------------------------------ */
+async function requireAdmin(req, res) {
+  const user = await userForTokenAsync(bearerToken(req));
+  if (!user) {
+    res.status(401).json({ error: { message: 'Not signed in.', code: 'not_signed_in' } });
+    return null;
+  }
+  if (user.banned) {
+    res.status(403).json({ error: { message: 'This account has been banned.', code: 'account_banned' } });
+    return null;
+  }
+  if (!user.isAdmin) {
+    res.status(403).json({ error: { message: 'Admins only.', code: 'not_admin' } });
+    return null;
+  }
+  return user;
+}
+
+app.get('/api/admin/users', asyncHandler(async (req, res) => {
+  await ensureDb();
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  const all = await listUsers();
+  return res.json({ users: all.map(publicUser) });
+}));
+
+app.post('/api/admin/users/:id/ban', asyncHandler(async (req, res) => {
+  await ensureDb();
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  if (!isObject(req.body) || typeof req.body.banned !== 'boolean') {
+    return res.status(400).json({ error: { message: 'Send { banned: true } or { banned: false }.', code: 'bad_request' } });
+  }
+  const target = await findUserById(req.params.id);
+  if (!target) {
+    return res.status(404).json({ error: { message: 'Account not found.', code: 'not_found' } });
+  }
+  if (target.id === admin.id) {
+    return res.status(400).json({ error: { message: 'You cannot ban your own account.', code: 'cannot_ban_self' } });
+  }
+  if (target.isAdmin) {
+    return res.status(400).json({ error: { message: 'Admin accounts cannot be banned.', code: 'cannot_ban_admin' } });
+  }
+  target.banned = req.body.banned;
+  await updateUser(target);
+  if (target.banned) {
+    // Banning logs them out everywhere, right now.
+    await deleteSessionsForUser(target.id);
+  }
+  return res.json({ user: publicUser(target) });
 }));
 
 /* ------------------------------------------------------------------ */
